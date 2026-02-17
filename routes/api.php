@@ -10,6 +10,13 @@ use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\UserAccessTokenController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\GeneralSettingController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\BrandController;
+use App\Http\Controllers\CategoryBrandController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ContentController;
+use App\Http\Controllers\BannerController;
+use App\Http\Controllers\SettingController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -114,4 +121,67 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('general-settings/target-score', [GeneralSettingController::class, 'getTargetScore']);
         Route::put('general-settings/target-score', [GeneralSettingController::class, 'updateTargetScore'])->middleware('permission:update-settings');
     });
+
+    /* ===================== CATEGORIES ===================== */
+    Route::middleware('permission:read-category')->group(function () {
+        Route::get('categories', [CategoryController::class, 'index']);
+        Route::get('categories/{category}', [CategoryController::class, 'show']);
+    });
+    Route::post('categories', [CategoryController::class, 'store'])->middleware('permission:create-category');
+    Route::put('categories/{category}', [CategoryController::class, 'update'])->middleware('permission:update-category');
+    Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->middleware('permission:delete-category');
+
+    /* ===================== BRANDS ===================== */
+    Route::middleware('permission:read-brand')->group(function () {
+        Route::get('brands', [BrandController::class, 'index']);
+        Route::get('brands/{brand}', [BrandController::class, 'show']);
+    });
+    Route::post('brands', [BrandController::class, 'store'])->middleware('permission:create-brand');
+    Route::put('brands/{brand}', [BrandController::class, 'update'])->middleware('permission:update-brand');
+    Route::delete('brands/{brand}', [BrandController::class, 'destroy'])->middleware('permission:delete-brand');
+
+    /* ===================== CATEGORY BRANDS ===================== */
+    Route::middleware('permission:read-category-brand')->group(function () {
+        Route::get('category-brands', [CategoryBrandController::class, 'index']);
+        Route::get('category-brands/{categoryBrand}', [CategoryBrandController::class, 'show']);
+    });
+    Route::post('category-brands', [CategoryBrandController::class, 'store'])->middleware('permission:create-category-brand');
+    Route::put('category-brands/{categoryBrand}', [CategoryBrandController::class, 'update'])->middleware('permission:update-category-brand');
+    Route::delete('category-brands/{categoryBrand}', [CategoryBrandController::class, 'destroy'])->middleware('permission:delete-category-brand');
+
+    /* ===================== PRODUCTS ===================== */
+    Route::middleware('permission:read-product')->group(function () {
+        Route::get('products', [ProductController::class, 'index']);
+        Route::get('products/{product}', [ProductController::class, 'show']);
+    });
+    Route::post('products', [ProductController::class, 'store'])->middleware('permission:create-product');
+    Route::put('products/{product}', [ProductController::class, 'update'])->middleware('permission:update-product');
+    Route::delete('products/{product}', [ProductController::class, 'destroy'])->middleware('permission:delete-product');
+
+    /* ===================== CONTENTS ===================== */
+    Route::middleware('permission:read-content')->group(function () {
+        Route::get('contents', [ContentController::class, 'index']);
+        Route::get('contents/{content}', [ContentController::class, 'show']);
+    });
+    Route::post('contents', [ContentController::class, 'store'])->middleware('permission:create-content');
+    Route::put('contents/{content}', [ContentController::class, 'update'])->middleware('permission:update-content');
+    Route::delete('contents/{content}', [ContentController::class, 'destroy'])->middleware('permission:delete-content');
+
+    /* ===================== BANNERS ===================== */
+    Route::middleware('permission:read-banner')->group(function () {
+        Route::get('banners', [BannerController::class, 'index']);
+        Route::get('banners/{banner}', [BannerController::class, 'show']);
+    });
+    Route::post('banners', [BannerController::class, 'store'])->middleware('permission:create-banner');
+    Route::put('banners/{banner}', [BannerController::class, 'update'])->middleware('permission:update-banner');
+    Route::delete('banners/{banner}', [BannerController::class, 'destroy'])->middleware('permission:delete-banner');
+
+    /* ===================== SETTINGS ===================== */
+    Route::middleware('permission:read-setting')->group(function () {
+        Route::get('settings', [SettingController::class, 'index']);
+        Route::get('settings/{setting}', [SettingController::class, 'show']);
+    });
+    Route::post('settings', [SettingController::class, 'store'])->middleware('permission:create-setting');
+    Route::put('settings/{setting}', [SettingController::class, 'update'])->middleware('permission:update-setting');
+    Route::delete('settings/{setting}', [SettingController::class, 'destroy'])->middleware('permission:delete-setting');
 });

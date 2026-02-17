@@ -41,7 +41,34 @@ class RolePermissionSeeder extends Seeder
 
         // Other roles with specific permissions
         $rolePermissions = [
-            ['role_name' => 'admin', 'permissions' => ['Read User', 'Create User', 'Update User', 'Delete User', 'Read Role', 'Create Role', 'Update Role', 'Delete Role', 'Read Permission', 'Create Permission', 'Update Permission', 'Delete Permission', 'Read Role Permission', 'Create Role Permission', 'Update Role Permission', 'Delete Role Permission', 'Read Teams', 'Create Teams', 'Update Teams', 'Delete Teams', 'Read Question', 'Create Question', 'Update Question', 'Delete Question', 'Read Evaluation', 'Create Evaluation', 'Update Evaluation', 'Delete Evaluation', 'Read Setting', 'Create Setting', 'Update Setting', 'Delete Setting', 'Read Dashboard', 'Read Report']],
+            ['role_name' => 'admin', 'permissions' => [
+                // User Management
+                'Read User', 'Create User', 'Update User', 'Delete User', 
+                // Role Management
+                'Read Role', 'Create Role', 'Update Role', 'Delete Role', 
+                // Permission Management
+                'Read Permission', 'Create Permission', 'Update Permission', 'Delete Permission', 
+                // Role Permission Management
+                'Read Role Permission', 'Create Role Permission', 'Update Role Permission', 'Delete Role Permission', 
+                // Team Management
+                'Read Teams', 'Create Teams', 'Update Teams', 'Delete Teams', 
+                // Category Management
+                'Read Category', 'Create Category', 'Update Category', 'Delete Category',
+                // Brand Management
+                'Read Brand', 'Create Brand', 'Update Brand', 'Delete Brand',
+                // Category Brand Management
+                'Read Category Brand', 'Create Category Brand', 'Update Category Brand', 'Delete Category Brand',
+                // Product Management
+                'Read Product', 'Create Product', 'Update Product', 'Delete Product',
+                // Content Management
+                'Read Content', 'Create Content', 'Update Content', 'Delete Content',
+                // Banner Management
+                'Read Banner', 'Create Banner', 'Update Banner', 'Delete Banner',
+                // Setting Management
+                'Read Setting', 'Create Setting', 'Update Setting', 'Delete Setting',
+                // Dashboard & Reports
+                'Read Dashboard', 'Read Report'
+            ]],
         ];
 
         foreach ($rolePermissions as $rp) {

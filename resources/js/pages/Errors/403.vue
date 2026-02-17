@@ -43,7 +43,7 @@
 
 <script setup>
 const goBack = () => {
-  window.location.href = '/dashboard'
+  window.location.href = '/admin/dashboard'
 }
 </script>
 

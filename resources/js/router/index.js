@@ -6,27 +6,40 @@ import Roles from '../pages/Roles.vue';
 import Permissions from '../pages/Permissions.vue';
 import RolePermissions from '../pages/RolePermissions.vue';
 import Settings from '../pages/Settings.vue';
+import Fits from '../pages/Fits.vue';
 import Profile from '../pages/Profile.vue';
 import UpdateProfile from '../pages/UpdateProfile.vue';
 import ChangePassword from '../pages/ChangePassword.vue';
 import Login from '../pages/Login.vue';
 import ForgotPassword from '../pages/ForgotPassword.vue';
 import ResetPassword from '../pages/ResetPassword.vue';
+import Categories from '../pages/Categories.vue';
+import Brands from '../pages/Brands.vue';
+import CategoryBrands from '../pages/CategoryBrands.vue';
+import Products from '../pages/Products.vue';
+import Contents from '../pages/Contents.vue';
+import Banners from '../pages/Banners.vue';
 
 const routes = [
   { path: '/login', name: 'Login', component: Login },
   { path: '/forgot-password', name: 'ForgotPassword', component: ForgotPassword },
   { path: '/reset-password', name: 'ResetPassword', component: ResetPassword },
-  { path: '/', name: 'Dashboard', component: Dashboard },
-  { path: '/teams', name: 'Teams', component: Teams },
-  { path: '/users', name: 'Users', component: Users },
-  { path: '/roles', name: 'Roles', component: Roles },
-  { path: '/permissions', name: 'Permissions', component: Permissions },
-  { path: '/role-permissions', name: 'RolePermissions', component: RolePermissions },
-  { path: '/settings', name: 'Settings', component: Settings },
-  { path: '/profile', name: 'Profile', component: Profile },
-  { path: '/profile/update', name: 'UpdateProfile', component: UpdateProfile },
-  { path: '/profile/change-password', name: 'ChangePassword', component: ChangePassword },
+  { path: '/admin', name: 'Dashboard', component: Dashboard },
+  { path: '/admin/teams', name: 'Teams', component: Teams },
+  { path: '/admin/users', name: 'Users', component: Users },
+  { path: '/admin/roles', name: 'Roles', component: Roles },
+  { path: '/admin/permissions', name: 'Permissions', component: Permissions },
+  { path: '/admin/role-permissions', name: 'RolePermissions', component: RolePermissions },
+  { path: '/admin/settings', name: 'Settings', component: Settings },
+  { path: '/admin/profile', name: 'Profile', component: Profile },
+  { path: '/admin/profile/update', name: 'UpdateProfile', component: UpdateProfile },
+  { path: '/admin/profile/change-password', name: 'ChangePassword', component: ChangePassword },
+  { path: '/admin/categories', name: 'Categories', component: Categories },
+  { path: '/admin/brands', name: 'Brands', component: Brands },
+  { path: '/admin/category-brands', name: 'CategoryBrands', component: CategoryBrands },
+  { path: '/admin/products', name: 'Products', component: Products },
+  { path: '/admin/contents', name: 'Contents', component: Contents },
+  { path: '/admin/banners', name: 'Banners', component: Banners },
 ];
 
 const router = createRouter({

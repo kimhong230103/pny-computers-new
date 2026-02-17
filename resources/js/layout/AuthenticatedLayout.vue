@@ -14,9 +14,9 @@
 
       <v-toolbar-title class="ml-0">
         <Link href="/dashboard" class="d-flex align-center text-decoration-none">
-           <img src="/logo.png" width="32" height="32" alt="Logo" class="rounded">
+           <img src="/logo.jpg" width="32" height="32" alt="Logo" class="rounded">
           <span class="ms-3 text-h6 font-weight-black letter-spacing-tight text-high-emphasis">
-            KD Governance
+            PNY COMPUTER
           </span>
         </Link>
       </v-toolbar-title>
@@ -104,11 +104,11 @@
       <div class="pa-4">
         <v-list-item class="bg-grey-lighten-4 rounded-lg border">
           <template #prepend>
-            <v-avatar size="32" color="secondary" rounded="lg">
+            <v-avatar size="32" color="primary" rounded="lg">
               <v-icon icon="mdi-office-building-marker" color="white" size="20"></v-icon>
             </v-avatar>
           </template>
-          <v-list-item-title class="font-weight-bold text-body-2">KD Capital</v-list-item-title>
+          <v-list-item-title class="font-weight-bold text-body-2">PNY Computer</v-list-item-title>
           <v-list-item-subtitle class="text-caption">HQ Office</v-list-item-subtitle>
           <template #append>
             <v-icon icon="mdi-chevron-up-down" size="small" class="text-medium-emphasis"></v-icon>
@@ -207,16 +207,24 @@ onMounted(async () => {
 })
 
 const menuItems = [
-  { name: 'Dashboard', slug: 'dashboard', route: '/dashboard', icon: 'mdi-view-dashboard-outline', permission: 'read-dashboard', group: 'Overview' },
-  { name: 'Teams', slug: 'teams', route: '/teams', icon: 'mdi-account-group-outline', permission: 'read-teams', group: 'Management' },
-  { name: 'Users', slug: 'users', route: '/users', icon: 'mdi-account-outline', permission: 'read-user', group: 'Management' },
-  { name: 'Roles', slug: 'roles', route: '/roles', icon: 'mdi-shield-account-outline', permission: 'read-role', group: 'Management' },
-  { name: 'Permissions', slug: 'permissions', route: '/permissions', icon: 'mdi-key-outline', permission: 'read-permission', group: 'Management' },
-  { name: 'Settings', slug: 'settings', route: '/settings', icon: 'mdi-cog-outline', permission: 'read-settings', group: 'Management' }
+  { name: 'Dashboard', slug: 'dashboard', route: '/admin/dashboard', icon: 'mdi-view-dashboard-outline', permission: 'read-dashboard', group: 'Overview' },
+  // { name: 'Teams', slug: 'teams', route: '/teams', icon: 'mdi-account-group-outline', permission: 'read-teams', group: 'Management' },
+  { name: 'Users', slug: 'users', route: '/admin/users', icon: 'mdi-account-outline', permission: 'read-user', group: 'Management' },
+  { name: 'Roles', slug: 'roles', route: '/admin/roles', icon: 'mdi-shield-account-outline', permission: 'read-role', group: 'Management' },
+  { name: 'Permissions', slug: 'permissions', route: '/admin/permissions', icon: 'mdi-key-outline', permission: 'read-permission', group: 'Management' },
+  { name: 'Settings', slug: 'settings', route: '/admin/settings', icon: 'mdi-cog-outline', permission: 'read-settings', group: 'Management' },
+  // E-commerce Management
+  { name: 'Categories', slug: 'categories', route: '/admin/categories', icon: 'mdi-folder-outline', permission: 'read-category', group: 'E-commerce' },
+  { name: 'Brands', slug: 'brands', route: '/admin/brands', icon: 'mdi-tag-outline', permission: 'read-brand', group: 'E-commerce' },
+  { name: 'Category Brands', slug: 'category-brands', route: '/admin/category-brands', icon: 'mdi-link-variant', permission: 'read-category-brand', group: 'E-commerce' },
+  { name: 'Products', slug: 'products', route: '/admin/products', icon: 'mdi-package-variant-closed', permission: 'read-product', group: 'E-commerce' },
+  // Content Management
+  { name: 'Contents', slug: 'contents', route: '/admin/contents', icon: 'mdi-file-document-outline', permission: 'read-content', group: 'Content' },
+  { name: 'Banners', slug: 'banners', route: '/admin/banners', icon: 'mdi-image-outline', permission: 'read-banner', group: 'Content' }
 ]
 
 const groupedMenu = computed(() => {
-  const groups = ['Overview', 'Management', 'Evaluation']
+  const groups = ['Overview', 'Management', 'E-commerce', 'Content']
   return groups.map(header => ({
     header,
     items: menuItems.filter(i => i.group === header)

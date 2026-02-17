@@ -60,7 +60,7 @@
 
 <script setup>
 const goHome = () => {
-  window.location.href = '/dashboard'
+  window.location.href = '/admin/dashboard'
 }
 
 const goBack = () => {

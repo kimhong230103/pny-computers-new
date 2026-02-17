@@ -22,12 +22,12 @@ Route::post('/login', [LoginController::class, 'login'])->middleware('guest');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 // Protected Routes
-Route::middleware(['auth'])->group(function () {
-    
+Route::middleware(['auth'])->prefix('admin')->group(function () {
+
     // Dashboard - Everyone can access
-    Route::get('/', function () {
-        return redirect('/dashboard');
-    });
+    // Route::get('/', function () {
+    //     return redirect('/admin/dashboard');
+    // });
 
     Route::get('/dashboard', function () {
         // Log::info('App name: ' . config('app.name'));
@@ -65,6 +65,36 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/settings', function () {
         return Inertia::render('Settings');
     })->middleware('permission:read-setting');
+
+    // Categories Management
+    Route::get('/categories', function () {
+        return Inertia::render('Categories');
+    })->middleware('permission:read-category');
+
+    // Brands Management
+    Route::get('/brands', function () {
+        return Inertia::render('Brands');
+    })->middleware('permission:read-brand');
+
+    // Category Brands Management
+    Route::get('/category-brands', function () {
+        return Inertia::render('CategoryBrands');
+    })->middleware('permission:read-category-brand');
+
+    // Products Management
+    Route::get('/products', function () {
+        return Inertia::render('Products');
+    })->middleware('permission:read-product');
+
+    // Contents Management
+    Route::get('/contents', function () {
+        return Inertia::render('Contents');
+    })->middleware('permission:read-content');
+
+    // Banners Management
+    Route::get('/banners', function () {
+        return Inertia::render('Banners');
+    })->middleware('permission:read-banner');
 
     // Profile Management
     Route::get('/profile', function () {

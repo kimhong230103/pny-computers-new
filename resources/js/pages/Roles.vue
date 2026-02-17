@@ -63,8 +63,9 @@
           <div class="d-flex justify-center">
             <v-tooltip text="Manage Permissions" location="top">
               <template v-slot:activator="{ props }">
+                
                 <v-btn
-                  v-if="auth.can('read-role-permission') && item.slug !== 'super-admin'"
+                  v-if="auth.can('read-role-permission')"
                   v-bind="props"
                   icon="mdi-shield-key"
                   size="x-small"

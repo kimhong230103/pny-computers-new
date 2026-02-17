@@ -22,14 +22,12 @@ class UserSeeder extends Seeder
                 'email' => 'superadmin@example.com',
                 'phone_number' => '1234567890',
                 'password' => Hash::make('password'),
-                'team_id' => null, // Development Team
             ],
             [
                 'name' => 'Admin',
                 'email' => 'admin@example.com',
                 'phone_number' => '1234567892',
                 'password' => Hash::make('password'),
-                'team_id' => null,
             ],
         ];
 

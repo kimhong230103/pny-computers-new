@@ -46,6 +46,41 @@ class PermissionSeeder extends Seeder
             ['name' => 'Delete Setting', 'slug' => 'delete-settings', 'group_name' => 'Settings', 'description' => 'Delete settings'],
             // Dashboard
             ['name' => 'Read Dashboard', 'slug' => 'read-dashboard', 'group_name' => 'Dashboard', 'description' => 'Access dashboard'],
+            // Categories
+            ['name' => 'Read Category', 'slug' => 'read-category', 'group_name' => 'Category Management', 'description' => 'Read categories'],
+            ['name' => 'Create Category', 'slug' => 'create-category', 'group_name' => 'Category Management', 'description' => 'Create categories'],
+            ['name' => 'Update Category', 'slug' => 'update-category', 'group_name' => 'Category Management', 'description' => 'Update categories'],
+            ['name' => 'Delete Category', 'slug' => 'delete-category', 'group_name' => 'Category Management', 'description' => 'Delete categories'],
+            // Brands
+            ['name' => 'Read Brand', 'slug' => 'read-brand', 'group_name' => 'Brand Management', 'description' => 'Read brands'],
+            ['name' => 'Create Brand', 'slug' => 'create-brand', 'group_name' => 'Brand Management', 'description' => 'Create brands'],
+            ['name' => 'Update Brand', 'slug' => 'update-brand', 'group_name' => 'Brand Management', 'description' => 'Update brands'],
+            ['name' => 'Delete Brand', 'slug' => 'delete-brand', 'group_name' => 'Brand Management', 'description' => 'Delete brands'],
+            // Category Brands
+            ['name' => 'Read Category Brand', 'slug' => 'read-category-brand', 'group_name' => 'Category Brand Management', 'description' => 'Read category brands'],
+            ['name' => 'Create Category Brand', 'slug' => 'create-category-brand', 'group_name' => 'Category Brand Management', 'description' => 'Create category brands'],
+            ['name' => 'Update Category Brand', 'slug' => 'update-category-brand', 'group_name' => 'Category Brand Management', 'description' => 'Update category brands'],
+            ['name' => 'Delete Category Brand', 'slug' => 'delete-category-brand', 'group_name' => 'Category Brand Management', 'description' => 'Delete category brands'],
+            // Products
+            ['name' => 'Read Product', 'slug' => 'read-product', 'group_name' => 'Product Management', 'description' => 'Read products'],
+            ['name' => 'Create Product', 'slug' => 'create-product', 'group_name' => 'Product Management', 'description' => 'Create products'],
+            ['name' => 'Update Product', 'slug' => 'update-product', 'group_name' => 'Product Management', 'description' => 'Update products'],
+            ['name' => 'Delete Product', 'slug' => 'delete-product', 'group_name' => 'Product Management', 'description' => 'Delete products'],
+            // Contents
+            ['name' => 'Read Content', 'slug' => 'read-content', 'group_name' => 'Content Management', 'description' => 'Read contents'],
+            ['name' => 'Create Content', 'slug' => 'create-content', 'group_name' => 'Content Management', 'description' => 'Create contents'],
+            ['name' => 'Update Content', 'slug' => 'update-content', 'group_name' => 'Content Management', 'description' => 'Update contents'],
+            ['name' => 'Delete Content', 'slug' => 'delete-content', 'group_name' => 'Content Management', 'description' => 'Delete contents'],
+            // Banners
+            ['name' => 'Read Banner', 'slug' => 'read-banner', 'group_name' => 'Banner Management', 'description' => 'Read banners'],
+            ['name' => 'Create Banner', 'slug' => 'create-banner', 'group_name' => 'Banner Management', 'description' => 'Create banners'],
+            ['name' => 'Update Banner', 'slug' => 'update-banner', 'group_name' => 'Banner Management', 'description' => 'Update banners'],
+            ['name' => 'Delete Banner', 'slug' => 'delete-banner', 'group_name' => 'Banner Management', 'description' => 'Delete banners'],
+            // Settings
+            ['name' => 'Read Setting', 'slug' => 'read-setting', 'group_name' => 'Setting Management', 'description' => 'Read settings'],
+            ['name' => 'Create Setting', 'slug' => 'create-setting', 'group_name' => 'Setting Management', 'description' => 'Create settings'],
+            ['name' => 'Update Setting', 'slug' => 'update-setting', 'group_name' => 'Setting Management', 'description' => 'Update settings'],
+            ['name' => 'Delete Setting', 'slug' => 'delete-setting', 'group_name' => 'Setting Management', 'description' => 'Delete settings'],
             // Reports
             ['name' => 'Read Report', 'slug' => 'read-report', 'group_name' => 'Reporting', 'description' => 'Read reports'],
         ];

@@ -10,7 +10,7 @@
         <div class="text-center mb-8">
           <!-- <v-avatar  size="80" class="mb-4"> -->
             <!-- <v-icon size="48" color="white">mdi-shield-star</v-icon> -->
-             <img width="90px" style="margin: 0 auto;" src="logo.png" alt="">
+             <img width="90px" style="margin: 0 auto;" src="logo.jpg" alt="">
           <!-- </v-avatar> -->
           <h2 class="text-h4 font-weight-bold mb-2">KD Governance</h2>
           <p class="text-subtitle-1 text-medium-emphasis">Sign in to your account</p>

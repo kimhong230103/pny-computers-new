@@ -44,7 +44,7 @@ class LoginController extends Controller
             // ]);
 
             // Always return redirect for Inertia requests
-            return redirect()->intended('/dashboard');
+            return redirect()->intended('/admin/dashboard');
         }
 
         // Log::warning('Login failed - invalid credentials', [

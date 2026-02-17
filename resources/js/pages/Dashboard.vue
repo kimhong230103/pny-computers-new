@@ -6,7 +6,8 @@
       <v-col cols="12">
         <h1 class="text-h4 font-weight-bold">Dashboard</h1>
         <p class="text-subtitle-1 text-medium-emphasis">
-          Performance metrics by Team and User
+          <!-- Welcome back, {{ auth.user?.name }} -->
+           Welcome Back
         </p>
       </v-col>
     </v-row>

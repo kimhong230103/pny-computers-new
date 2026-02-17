@@ -7,7 +7,7 @@
     >
       <v-card width="480" class="pa-8 rounded-xl" elevation="20">
         <div class="text-center mb-8">
-          <img width="90px" style="margin: 0 auto;" src="logo.png" alt="">
+          <img width="90px" style="margin: 0 auto;" src="logo.jpg" alt="">
           <h2 class="text-h4 font-weight-bold mb-2">KD Governance</h2>
           <p class="text-subtitle-1 text-medium-emphasis">Create new password</p>
         </div>
