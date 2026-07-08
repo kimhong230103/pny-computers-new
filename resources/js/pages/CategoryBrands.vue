@@ -19,7 +19,7 @@
     </v-row>
 
     <v-card elevation="2">
-      <v-card-title class="py-3 px-4 d-flex align-center">
+      <v-card-title class="py-3 px-4 d-flex align-center flex-wrap ga-2">
         <v-text-field
           v-model="search"
           prepend-inner-icon="mdi-magnify"
@@ -29,24 +29,59 @@
           clearable
           variant="outlined"
           density="compact"
-          class="max-width-300"
+          style="max-width: 220px"
+          @update:model-value="onSearchChange"
         ></v-text-field>
+
+        <v-select
+          v-model="filterCategoryId"
+          :items="filterCategories"
+          item-title="name"
+          item-value="id"
+          label="Filter by Category"
+          variant="outlined"
+          density="compact"
+          hide-details
+          clearable
+          style="max-width: 200px"
+          :loading="loadingFilterCategories"
+          @update:model-value="onFilterChange"
+        ></v-select>
+
+        <v-select
+          v-model="filterBrandId"
+          :items="filterBrands"
+          item-title="name"
+          item-value="id"
+          label="Filter by Brand"
+          variant="outlined"
+          density="compact"
+          hide-details
+          clearable
+          style="max-width: 200px"
+          :loading="loadingFilterBrands"
+          @update:model-value="onFilterChange"
+        ></v-select>
+
         <v-spacer></v-spacer>
         <v-chip size="small" color="info" variant="tonal">
-          Total: {{ categoryBrands.length }}
+          Total: {{ totalItems }}
         </v-chip>
       </v-card-title>
-      
+
       <v-divider></v-divider>
-      
+
       <v-card-text class="pa-0">
-        <v-data-table
+        <v-data-table-server
           :headers="headers"
           :items="categoryBrands"
-          :search="search"
+          :items-length="totalItems"
           :loading="loading"
+          :items-per-page="itemsPerPage"
+          :page="page"
           class="elevation-0"
           hover
+          @update:options="onTableOptionsChange"
         >
           <template v-slot:item.category="{ item }">
             <v-chip color="primary" size="small" v-if="item.category">
@@ -54,12 +89,14 @@
             </v-chip>
             <span v-else class="text-medium-emphasis">-</span>
           </template>
+
           <template v-slot:item.brand="{ item }">
             <v-chip color="secondary" size="small" v-if="item.brand">
               {{ item.brand.name }}
             </v-chip>
             <span v-else class="text-medium-emphasis">-</span>
           </template>
+
           <template v-slot:item.actions="{ item }">
             <v-btn
               v-if="$page.props.permissions.some(p => p.slug === 'update-category-brand')"
@@ -74,10 +111,11 @@
               <v-icon>mdi-delete</v-icon>
             </v-btn>
           </template>
+
           <template v-slot:item.created_at="{ item }">
             {{ formatDate(item.created_at) }}
           </template>
-        </v-data-table>
+        </v-data-table-server>
       </v-card-text>
     </v-card>
 
@@ -99,6 +137,7 @@
               required
               variant="outlined"
               prepend-inner-icon="mdi-folder"
+              :loading="loadingCategories"
             ></v-select>
             <v-select
               v-model="form.brand_id"
@@ -110,6 +149,7 @@
               required
               variant="outlined"
               prepend-inner-icon="mdi-tag"
+              :loading="loadingBrands"
             ></v-select>
           </v-form>
         </v-card-text>
@@ -122,21 +162,6 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-
-    <!-- Delete Confirmation Dialog -->
-    <v-dialog v-model="deleteDialog" max-width="500px">
-      <v-card>
-        <v-card-title class="text-h5 px-4 pt-4">Confirm Delete</v-card-title>
-        <v-card-text class="pa-4">
-          Are you sure you want to delete this relationship? This action cannot be undone.
-        </v-card-text>
-        <v-card-actions class="pb-4 px-4">
-          <v-spacer></v-spacer>
-          <v-btn variant="text" @click="deleteDialog = false">Cancel</v-btn>
-          <v-btn color="error" variant="elevated" @click="deleteCategoryBrand" :loading="deleting">Delete</v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
   </AuthenticatedLayout>
 </template>
 
@@ -145,47 +170,91 @@ import { ref, onMounted } from 'vue'
 import { Head } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/layout/AuthenticatedLayout.vue'
 import axios from 'axios'
+import Swal from 'sweetalert2'
 
-const categoryBrands = ref([])
-const categories = ref([])
-const brands = ref([])
-const search = ref('')
-const dialog = ref(false)
-const deleteDialog = ref(false)
-const loading = ref(false)
-const saving = ref(false)
-const deleting = ref(false)
-const isEditing = ref(false)
-const itemToDelete = ref(null)
-const formRef = ref(null)
+// ── SweetAlert2 helpers ───────────────────────────────────────────────────────
+const swalSuccess = (title, text = '') =>
+  Swal.fire({ icon: 'success', title, text, timer: 2000, showConfirmButton: false, timerProgressBar: true })
 
-const form = ref({
-  id: null,
-  category_id: null,
-  brand_id: null
-})
+const swalError = (title, text = '') =>
+  Swal.fire({ icon: 'error', title, text, confirmButtonColor: '#1976d2' })
+
+const swalConfirm = (title, text) =>
+  Swal.fire({
+    icon:               'warning',
+    title,
+    text,
+    showCancelButton:   true,
+    confirmButtonColor: '#d32f2f',
+    cancelButtonColor:  '#757575',
+    confirmButtonText:  'Yes, Delete',
+    cancelButtonText:   'Cancel',
+  })
+
+// ── State ─────────────────────────────────────────────────────────────────────
+const categoryBrands   = ref([])
+const categories       = ref([])
+const brands           = ref([])
+const filterCategories = ref([])
+const filterBrands     = ref([])
+
+const totalItems       = ref(0)
+const search           = ref('')
+const filterCategoryId = ref(null)
+const filterBrandId    = ref(null)
+const page             = ref(1)
+const itemsPerPage     = ref(10)
+const sortBy           = ref([])
+
+const dialog                  = ref(false)
+const loading                 = ref(false)
+const loadingCategories       = ref(false)
+const loadingBrands           = ref(false)
+const loadingFilterCategories = ref(false)
+const loadingFilterBrands     = ref(false)
+const saving                  = ref(false)
+const deleting                = ref(false)
+const isEditing               = ref(false)
+const formRef                 = ref(null)
+
+const form = ref({ id: null, category_id: null, brand_id: null })
 
 const headers = ref([
-  { title: 'ID', key: 'id', sortable: true },
-  { title: 'Category', key: 'category', sortable: false },
-  { title: 'Brand', key: 'brand', sortable: false },
-  { title: 'Created At', key: 'created_at', sortable: true },
-  { title: 'Actions', key: 'actions', sortable: false, align: 'center' }
+  { title: 'ID',         key: 'id',         sortable: true  },
+  { title: 'Category',   key: 'category',   sortable: false },
+  { title: 'Brand',      key: 'brand',      sortable: false },
+  { title: 'Created At', key: 'created_at', sortable: true  },
+  { title: 'Actions',    key: 'actions',    sortable: false, align: 'center' },
 ])
 
-const formatDate = (date) => {
-  return new Date(date).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric'
-  })
-}
+// ── Helpers ───────────────────────────────────────────────────────────────────
+const formatDate = (date) =>
+  new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
 
+// ── Fetch table data ──────────────────────────────────────────────────────────
 const fetchCategoryBrands = async () => {
   loading.value = true
   try {
-    const response = await axios.get('/api/category-brands')
-    categoryBrands.value = response.data?.data || response.data
+    const params = {
+      page:        page.value,
+      per_page:    itemsPerPage.value,
+      search:      search.value || undefined,
+      category_id: filterCategoryId.value || undefined,
+      brand_id:    filterBrandId.value    || undefined,
+    }
+    if (sortBy.value.length) {
+      params.sort_by  = sortBy.value[0].key
+      params.sort_dir = sortBy.value[0].order
+    }
+    const response = await axios.get('/api/category-brands', { params })
+    const data = response.data
+    if (data?.data && typeof data.total !== 'undefined') {
+      categoryBrands.value = data.data
+      totalItems.value     = data.total
+    } else {
+      categoryBrands.value = data
+      totalItems.value     = data.length
+    }
   } catch (error) {
     console.error('Error fetching category brands:', error)
   } finally {
@@ -193,24 +262,54 @@ const fetchCategoryBrands = async () => {
   }
 }
 
-const fetchCategories = async () => {
+const onTableOptionsChange = ({ page: p, itemsPerPage: ipp, sortBy: sb }) => {
+  page.value = p; itemsPerPage.value = ipp; sortBy.value = sb
+  fetchCategoryBrands()
+}
+
+let searchTimer = null
+const onSearchChange = () => {
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => { page.value = 1; fetchCategoryBrands() }, 400)
+}
+
+const onFilterChange = () => { page.value = 1; fetchCategoryBrands() }
+
+// ── Filter dropdowns ──────────────────────────────────────────────────────────
+const fetchFilterCategories = async () => {
+  loadingFilterCategories.value = true
   try {
-    const response = await axios.get('/api/categories')
-    categories.value = response.data?.data || response.data
-  } catch (error) {
-    console.error('Error fetching categories:', error)
-  }
+    const res = await axios.get('/api/categories')
+    filterCategories.value = res.data?.data || res.data
+  } catch (e) { console.error(e) } finally { loadingFilterCategories.value = false }
+}
+
+const fetchFilterBrands = async () => {
+  loadingFilterBrands.value = true
+  try {
+    const res = await axios.get('/api/brands')
+    filterBrands.value = res.data?.data || res.data
+  } catch (e) { console.error(e) } finally { loadingFilterBrands.value = false }
+}
+
+// ── Modal dropdowns ───────────────────────────────────────────────────────────
+const fetchCategories = async () => {
+  loadingCategories.value = true
+  try {
+    const res = await axios.get('/api/categories')
+    categories.value = res.data?.data || res.data
+  } catch (e) { console.error(e) } finally { loadingCategories.value = false }
 }
 
 const fetchBrands = async () => {
+  loadingBrands.value = true
   try {
-    const response = await axios.get('/api/brands')
-    brands.value = response.data?.data || response.data
-  } catch (error) {
-    console.error('Error fetching brands:', error)
-  }
+    const res = await axios.get('/api/brands')
+    brands.value = res.data?.data || res.data
+  } catch (e) { console.error(e) } finally { loadingBrands.value = false }
 }
 
+// ── CRUD ──────────────────────────────────────────────────────────────────────
 const openCreateModal = () => {
   isEditing.value = false
   form.value = { id: null, category_id: null, brand_id: null }
@@ -221,10 +320,10 @@ const openCreateModal = () => {
 
 const editCategoryBrand = (categoryBrand) => {
   isEditing.value = true
-  form.value = { 
-    id: categoryBrand.id, 
+  form.value = {
+    id:          categoryBrand.id,
     category_id: categoryBrand.category_id,
-    brand_id: categoryBrand.brand_id
+    brand_id:    categoryBrand.brand_id,
   }
   fetchCategories()
   fetchBrands()
@@ -244,27 +343,37 @@ const saveCategoryBrand = async () => {
     }
     await fetchCategoryBrands()
     closeDialog()
+    await swalSuccess(
+      isEditing.value ? 'Updated!' : 'Created!',
+      `Relationship has been ${isEditing.value ? 'updated' : 'created'} successfully.`
+    )
   } catch (error) {
     const message = error.response?.data?.message || 'Failed to save relationship'
-    alert(message)
+    await swalError('Error', message)
     console.error('Error saving category brand:', error)
   } finally {
     saving.value = false
   }
 }
 
-const confirmDelete = (item) => {
-  itemToDelete.value = item
-  deleteDialog.value = true
-}
+const confirmDelete = async (item) => {
+  const label = item.category?.name && item.brand?.name
+    ? `"${item.category.name} — ${item.brand.name}"`
+    : 'this relationship'
 
-const deleteCategoryBrand = async () => {
+  const result = await swalConfirm(
+    'Delete Relationship?',
+    `Are you sure you want to delete ${label}? This action cannot be undone.`
+  )
+  if (!result.isConfirmed) return
+
   deleting.value = true
   try {
-    await axios.delete(`/api/category-brands/${itemToDelete.value.id}`)
+    await axios.delete(`/api/category-brands/${item.id}`)
     await fetchCategoryBrands()
-    deleteDialog.value = false
+    await swalSuccess('Deleted!', 'Relationship has been deleted successfully.')
   } catch (error) {
+    await swalError('Error', 'Failed to delete relationship.')
     console.error('Error deleting category brand:', error)
   } finally {
     deleting.value = false
@@ -273,13 +382,13 @@ const deleteCategoryBrand = async () => {
 
 const closeDialog = () => {
   dialog.value = false
-  form.value = { id: null, category_id: null, brand_id: null }
-  if (formRef.value) {
-    formRef.value.reset()
-  }
+  form.value   = { id: null, category_id: null, brand_id: null }
+  if (formRef.value) formRef.value.reset()
 }
 
 onMounted(() => {
   fetchCategoryBrands()
+  fetchFilterCategories()
+  fetchFilterBrands()
 })
 </script>

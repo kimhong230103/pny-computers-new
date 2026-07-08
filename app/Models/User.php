@@ -23,9 +23,7 @@ class User extends Authenticatable
         'email',
         'phone_number',
         'password',
-        'team_id',
         'profile_image',
-        'sub_team_id',
     ];
 
     /**

@@ -27,4 +27,9 @@ class Brand extends Model
     {
         return $this->hasMany(CategoryBrand::class);
     }
+
+    public function categories()
+    {
+        return $this->belongsToMany(Category::class, 'category_brands', 'brand_id', 'category_id');
+    }
 }

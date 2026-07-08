@@ -72,12 +72,12 @@
               <v-list-item 
                 prepend-icon="mdi-account-outline" 
                 title="My Profile" 
-                @click="router.visit('/profile')"
+                @click="router.visit('/admin/profile')"
               ></v-list-item>
               <v-list-item 
                 prepend-icon="mdi-cog-outline" 
                 title="Settings"
-                @click="router.visit('/settings')"
+                @click="router.visit('/admin/settings')"
               ></v-list-item>
               
               <v-divider class="my-2"></v-divider>
@@ -212,7 +212,7 @@ const menuItems = [
   { name: 'Users', slug: 'users', route: '/admin/users', icon: 'mdi-account-outline', permission: 'read-user', group: 'Management' },
   { name: 'Roles', slug: 'roles', route: '/admin/roles', icon: 'mdi-shield-account-outline', permission: 'read-role', group: 'Management' },
   { name: 'Permissions', slug: 'permissions', route: '/admin/permissions', icon: 'mdi-key-outline', permission: 'read-permission', group: 'Management' },
-  { name: 'Settings', slug: 'settings', route: '/admin/settings', icon: 'mdi-cog-outline', permission: 'read-settings', group: 'Management' },
+  // { name: 'Settings', slug: 'settings', route: '/admin/settings', icon: 'mdi-cog-outline', permission: 'read-settings', group: 'Management' },
   // E-commerce Management
   { name: 'Categories', slug: 'categories', route: '/admin/categories', icon: 'mdi-folder-outline', permission: 'read-category', group: 'E-commerce' },
   { name: 'Brands', slug: 'brands', route: '/admin/brands', icon: 'mdi-tag-outline', permission: 'read-brand', group: 'E-commerce' },

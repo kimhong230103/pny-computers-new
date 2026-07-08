@@ -1,5 +1,11 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import Dashboard from '../pages/Dashboard.vue';
+import Homepage from '../pages/Homepage.vue';
+import PublicProducts from '../pages/PublicProducts.vue';
+import PublicCategory from '../pages/PublicCategory.vue';
+import PublicBrand from '../pages/PublicBrand.vue';
+import PublicDiscountedProducts from '../pages/PublicDiscountedProducts.vue';
+
 import Teams from '../pages/Teams.vue';
 import Users from '../pages/Users.vue';
 import Roles from '../pages/Roles.vue';
@@ -21,6 +27,12 @@ import Contents from '../pages/Contents.vue';
 import Banners from '../pages/Banners.vue';
 
 const routes = [
+  { path: '/', name: 'Homepage', component: Homepage },
+  { path: '/products', name: 'PublicProducts', component: PublicProducts },
+  { path: '/category/:categoryId', name: 'PublicCategory', component: PublicCategory },
+  { path: '/brand/:brandId', name: 'PublicBrand', component: PublicBrand },
+  { path: '/discounted', name: 'PublicDiscountedProducts', component: PublicDiscountedProducts },
+
   { path: '/login', name: 'Login', component: Login },
   { path: '/forgot-password', name: 'ForgotPassword', component: ForgotPassword },
   { path: '/reset-password', name: 'ResetPassword', component: ResetPassword },
@@ -40,6 +52,7 @@ const routes = [
   { path: '/admin/products', name: 'Products', component: Products },
   { path: '/admin/contents', name: 'Contents', component: Contents },
   { path: '/admin/banners', name: 'Banners', component: Banners },
+  { path: '/:pathMatch(.*)*', name: 'NotFound', component: Dashboard },
 ];
 
 const router = createRouter({
