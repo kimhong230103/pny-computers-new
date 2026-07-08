@@ -29,7 +29,7 @@ class UserController extends Controller
         }
 
         // Filter users: only show users who have at least one role with level >= current user level
-        return User::with(['team', 'subTeam', 'roles', 'permissions'])
+        return User::with([ 'roles', 'permissions'])
             ->whereHas('roles', function ($query) use ($currentUserLevel) {
                 $query->where('level', '>=', $currentUserLevel);
             })
@@ -49,9 +49,7 @@ class UserController extends Controller
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8',
             'phone_number' => 'required|string',
-            'team_id' => 'nullable|exists:teams,id',
             'role_id' => 'required|exists:roles,id',
-            'sub_team_id' => 'nullable|exists:teams,id',
         ]);
 
         $targetRole = Role::findOrFail($request->role_id);
@@ -111,10 +109,8 @@ class UserController extends Controller
             ],
             'password' => 'nullable|string|min:8',
             'phone_number' => 'required|string',
-            'team_id' => 'nullable|exists:teams,id',
             'role_id' => 'required|exists:roles,id',
-            'sub_team_id' => 'nullable|exists:teams,id',
-            'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120', // 5MB max
+            'profile_image' => 'nullable|max:5120', // 5MB max
         ]);
 
         $newRole = Role::findOrFail($request->role_id);
@@ -138,8 +134,6 @@ class UserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'phone_number' => $request->phone_number,
-            'team_id' => $request->team_id,
-            'sub_team_id' => $request->sub_team_id,
         ];
 
         if ($request->filled('password')) {
@@ -166,7 +160,7 @@ class UserController extends Controller
         // 4. Update the role (sync will remove old roles and add the new one)
         $user->roles()->sync([$newRole->id]);
 
-        return $user->load(['team', 'roles', 'permissions']);
+        return $user->load(['roles', 'permissions']);
     }
     public function updateProfile(Request $request, $id)
     {
@@ -182,7 +176,6 @@ class UserController extends Controller
                 Rule::unique('users')->ignore($id),
             ],
             'phone_number' => 'required|string',
-            'team_id' => 'nullable|exists:teams,id',
             'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
         ]);
 
@@ -190,7 +183,6 @@ class UserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'phone_number' => $request->phone_number,
-            'team_id' => $request->team_id,
         ];
 
         if ($request->hasFile('profile_image')) {
@@ -217,7 +209,7 @@ class UserController extends Controller
 
         $user->update($data);
 
-        return response()->json($user->load(['team', 'roles']));
+        return response()->json($user->load(['roles']));
     }
     /**
      * Remove the specified resource from storage.
@@ -315,16 +307,16 @@ class UserController extends Controller
      * Filter users by team, sub_team, and levels.
      * Returns only basic user data (id, name, etc.) without nested relationships.
      */
-    public function getByTeamAndLevels(Request $request, $team_id)
-    {
-        $query = User::where(function($query) use ($team_id) {
-                $query->where('team_id', $team_id)
-                      ->whereNull('sub_team_id');
-            })
-            ->orWhere('sub_team_id', $team_id);
+    // public function getByTeamAndLevels(Request $request, $team_id)
+    // {
+    //     $query = User::where(function($query) use ($team_id) {
+    //             $query->where('team_id', $team_id)
+    //                   ->whereNull('sub_team_id');
+    //         })
+    //         ->orWhere('sub_team_id', $team_id);
 
 
 
-        return $query->get();
-    }
+    //     return $query->get();
+    // }
 }

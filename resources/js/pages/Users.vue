@@ -103,7 +103,7 @@
         <v-card-text>
           <v-form ref="formRef" @submit.prevent="saveUser" lazy-validation>
             <v-row>
-              <v-col cols="12" md="6">
+              <!-- <v-col cols="12" md="6">
                 <v-select
                   v-model="form.team_id"
                   :items="teams"
@@ -128,21 +128,9 @@
                   hint="Select a sub-team under the chosen team"
                   persistent-hint
                 ></v-select>
-              </v-col>
-              <v-col cols="12" md="6">
-                <v-select
-                  v-model="form.role_id"
-                  :items="filteredRoles"
-                  item-title="name"
-                  item-value="id"
-                  label="Role"
-                  :rules="[v => !!v || 'Role is required']"
-                  required
-                  variant="outlined"
-                  prepend-inner-icon="mdi-shield-account"
-                ></v-select>
-              </v-col>
-              <v-col cols="12" md="6">
+              </v-col> -->
+              
+              <v-col cols="12">
                 <v-text-field
                   v-model="form.name"
                   label="Full Name"
@@ -192,6 +180,19 @@
                   :append-inner-icon="showPassword ? 'mdi-eye-off' : 'mdi-eye'"
                   @click:append-inner="showPassword = !showPassword"
                 ></v-text-field>
+              </v-col>
+              <v-col cols="12" md="6">
+                <v-select
+                  v-model="form.role_id"
+                  :items="filteredRoles"
+                  item-title="name"
+                  item-value="id"
+                  label="Role"
+                  :rules="[v => !!v || 'Role is required']"
+                  required
+                  variant="outlined"
+                  prepend-inner-icon="mdi-shield-account"
+                ></v-select>
               </v-col>
             </v-row>
           </v-form>

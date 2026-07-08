@@ -1,19 +1,16 @@
-# TODO - Brand Logo Upload Changes
+# TODO
 
-## Task:
-- In module brand in modal on upload logo: convert to base64 for frontend
-- When click create brand: process upload logo to public/logo (not in storage)
-- If no have this folder, create it
+## Public website: browse by category/brand + discounted products
 
-## Plan:
+- [ ] Backend: extend `GET /api/products` with `brand_id` filter and `discounted` filter.
+- [ ] Frontend: add new public pages
+  - [ ] `resources/js/pages/PublicCategory.vue`
+  - [ ] `resources/js/pages/PublicBrand.vue`
+  - [ ] `resources/js/pages/PublicDiscountedProducts.vue`
+- [ ] Frontend: register routes in `resources/js/router/index.js`.
+- [ ] Frontend: update `resources/js/pages/PublicProducts.vue`
+  - [ ] apply `brand_id` query to API
+  - [ ] show discount UI (strike original_price, show discount % badge)
+- [ ] (Optional) update navigation to link to new pages.
+- [ ] Test: open pages and verify filters work.
 
-- [ ] 1. Update Frontend (Brands.vue):
-  - [ ] Add base64 conversion method for logo preview
-  - [ ] Update UI of upload logo section in modal
-
-- [ ] 2. Update Backend (BrandController.php):
-  - [ ] Modify store method to save to public/logo folder
-  - [ ] Modify update method to save to public/logo folder
-  - [ ] Create folder if not exists
-
-- [ ] 3. Test the changes

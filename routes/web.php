@@ -4,6 +4,24 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\BrandController;
+use App\Http\Controllers\CategoryBrandController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ContentController;
+use App\Http\Controllers\BannerController;
+//route
+
+Route::get('categories', [CategoryController::class, 'index']);
+Route::get('brands', [BrandController::class, 'index']);
+Route::get('products', [ProductController::class, 'index']);
+Route::get('contents', [ContentController::class, 'index']);
+Route::get('banners', [BannerController::class, 'index']);
+Route::get('category-brands', [CategoryBrandController::class, 'index']);
+// Public Homepage Route
+Route::get('/', function () {
+    return Inertia::render('Homepage');
+})->name('home');
 
 // Login Routes
 Route::get('/login', function () {
@@ -62,9 +80,9 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
     })->middleware('permission:read-role-permission');
 
     // Settings Management
-    Route::get('/settings', function () {
-        return Inertia::render('Settings');
-    })->middleware('permission:read-setting');
+    // Route::get('/settings', function () {
+    //     return Inertia::render('Settings');
+    // })->middleware('permission:read-setting');
 
     // Categories Management
     Route::get('/categories', function () {

@@ -105,7 +105,7 @@
               <v-btn 
                 variant="text" 
                 class="bg-black"
-                @click="router.visit('/profile')"
+                @click="router.visit('/admin/profile')"
               >
                 Cancel
               </v-btn>
@@ -231,7 +231,7 @@ const updateProfile = async () => {
       timer: 1500,
       showConfirmButton: false
     }).then(() => {
-      router.visit('/profile')
+      router.visit('/admin/profile')
     })
   } catch (error) {
     const errorMsg = error.response?.data?.message || 'Error updating profile'

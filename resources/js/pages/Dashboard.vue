@@ -2,187 +2,306 @@
   <AuthenticatedLayout>
     <Head title="Dashboard" />
 
+    <!-- Welcome Section -->
     <v-row class="mb-4">
       <v-col cols="12">
-        <h1 class="text-h4 font-weight-bold">Dashboard</h1>
-        <p class="text-subtitle-1 text-medium-emphasis">
-          <!-- Welcome back, {{ auth.user?.name }} -->
-           Welcome Back
-        </p>
+        <div class="d-flex justify-space-between align-center">
+          <div>
+            <h1 class="text-h4 font-weight-bold">Dashboard</h1>
+            <p class="text-subtitle-1 text-medium-emphasis mt-1">
+              Welcome back! Here's what's happening with your store.
+            </p>
+          </div>
+          <v-btn
+            color="primary"
+            prepend-icon="mdi-refresh"
+            @click="refreshData"
+            :loading="loading"
+          >
+            Refresh
+          </v-btn>
+        </div>
       </v-col>
     </v-row>
 
+    <!-- Stats Cards -->
     <v-row>
-      <v-col cols="12" sm="6" md="3">
-        <v-card elevation="2" color="indigo-darken-2" theme="dark">
-          <v-card-text class="d-flex justify-space-between align-center">
-            <div>
-              <p class="text-subtitle-2 mb-1">Target Score</p>
-              <h2 class="text-h4 font-weight-bold">{{ stats.targetScore }}</h2>
+      <v-col cols="12" sm="6" lg="4" xl="2">
+        <v-card elevation="2" class="stat-card">
+          <v-card-text class="d-flex align-center pa-4">
+            <div class="stat-icon-wrapper bg-blue-lighten-5">
+              <v-icon color="primary" size="28">mdi-shape</v-icon>
             </div>
-            <v-icon size="48" color="rgba(255,255,255,0.3)">mdi-target</v-icon>
-          </v-card-text>
-        </v-card>
-      </v-col>
-      <v-col cols="12" sm="6" md="3">
-        <v-card elevation="2">
-          <v-card-text class="d-flex justify-space-between align-center">
-            <div>
-              <p class="text-subtitle-2 text-medium-emphasis mb-1">Total Users</p>
-              <h2 class="text-h4 font-weight-bold">{{ stats.totalUsers }}</h2>
-            </div>
-            <v-avatar color="primary" size="48">
-              <v-icon>mdi-account-group</v-icon>
-            </v-avatar>
-          </v-card-text>
-        </v-card>
-      </v-col>
-      <v-col cols="12" sm="6" md="3">
-        <v-card elevation="2">
-          <v-card-text class="d-flex justify-space-between align-center">
-            <div>
-              <p class="text-subtitle-2 text-medium-emphasis mb-1">Total Teams</p>
-              <h2 class="text-h4 font-weight-bold">{{ stats.totalTeams }}</h2>
-            </div>
-            <v-avatar color="success" size="48">
-              <v-icon>mdi-account-multiple</v-icon>
-            </v-avatar>
-          </v-card-text>
-        </v-card>
-      </v-col>
-      <v-col cols="12" sm="6" md="3">
-        <v-card elevation="2">
-          <v-card-text class="d-flex justify-space-between align-center">
-            <div>
-              <p class="text-subtitle-2 text-medium-emphasis mb-1">Total Evaluations</p>
-              <h2 class="text-h4 font-weight-bold">0</h2>
-            </div>
-            <v-avatar color="warning" size="48">
-              <v-icon>mdi-star</v-icon>
-            </v-avatar>
-          </v-card-text>
-        </v-card>
-      </v-col>
-    </v-row>
-
-    <v-card elevation="2" class="mt-6">
-      <v-card-text>
-        <v-row>
-          <v-col cols="12" md="4">
-            <v-select
-              v-model="selectedTeamId"
-              :items="teams"
-              item-title="name"
-              item-value="id"
-              label="Select Team"
-              variant="outlined"
-              density="compact"
-              hide-details
-              @update:model-value="onTeamChange"
-            />
-          </v-col>
-          <v-col cols="12" md="4">
-            <v-select
-              v-model="selectedUserId"
-              :items="availableUsers"
-              item-title="name"
-              item-value="id"
-              label="Select User"
-              variant="outlined"
-              density="compact"
-              hide-details
-              :disabled="!availableUsers.length"
-              @update:model-value="fetchUserChartData"
-            />
-          </v-col>
-          <v-col cols="12" md="4">
-            <v-select
-              v-model="chartFilters.year"
-              :items="years"
-              label="Year"
-              variant="outlined"
-              density="compact"
-              hide-details
-              @update:model-value="fetchUserChartData"
-            />
-          </v-col>
-        </v-row>
-      </v-card-text>
-    </v-card>
-
-    <v-row class="mt-4">
-      <v-col cols="12" md="6">
-        <v-card elevation="2">
-          <v-card-title class="text-subtitle-1">Monthly Evaluation Scores</v-card-title>
-          <v-card-text>
-            <div style="height: 350px">
-              <Bar v-if="chartsReady" :data="evalChartData" :options="barOptions" />
-              <div v-else class="d-flex align-center justify-center fill-height">
-                No data
-              </div>
+            <div class="ml-3">
+              <p class="text-caption text-medium-emphasis mb-0">Categories</p>
+              <h2 class="text-h5 font-weight-bold">{{ stats.totalCategories || 0 }}</h2>
             </div>
           </v-card-text>
         </v-card>
       </v-col>
 
-      <v-col cols="12" md="6">
-        <v-card elevation="2">
-          <v-card-title class="text-subtitle-1">Monthly Improvement Count</v-card-title>
-          <v-card-text>
-            <div style="height: 350px">
-              <Bar v-if="chartsReady" :data="impChartData" :options="improvementOptions" />
-              <div v-else class="d-flex align-center justify-center fill-height">
-                No data
-              </div>
+      <v-col cols="12" sm="6" lg="4" xl="2">
+        <v-card elevation="2" class="stat-card">
+          <v-card-text class="d-flex align-center pa-4">
+            <div class="stat-icon-wrapper bg-green-lighten-5">
+              <v-icon color="success" size="28">mdi-tag-multiple</v-icon>
+            </div>
+            <div class="ml-3">
+              <p class="text-caption text-medium-emphasis mb-0">Brands</p>
+              <h2 class="text-h5 font-weight-bold">{{ stats.totalBrands || 0 }}</h2>
+            </div>
+          </v-card-text>
+        </v-card>
+      </v-col>
+
+      <v-col cols="12" sm="6" lg="4" xl="2">
+        <v-card elevation="2" class="stat-card">
+          <v-card-text class="d-flex align-center pa-4">
+            <div class="stat-icon-wrapper bg-purple-lighten-5">
+              <v-icon color="purple" size="28">mdi-package-variant</v-icon>
+            </div>
+            <div class="ml-3">
+              <p class="text-caption text-medium-emphasis mb-0">Products</p>
+              <h2 class="text-h5 font-weight-bold">{{ stats.totalProducts || 0 }}</h2>
+            </div>
+          </v-card-text>
+        </v-card>
+      </v-col>
+
+      <v-col cols="12" sm="6" lg="4" xl="2">
+        <v-card elevation="2" class="stat-card">
+          <v-card-text class="d-flex align-center pa-4">
+            <div class="stat-icon-wrapper bg-orange-lighten-5">
+              <v-icon color="orange" size="28">mdi-file-document-multiple</v-icon>
+            </div>
+            <div class="ml-3">
+              <p class="text-caption text-medium-emphasis mb-0">Contents</p>
+              <h2 class="text-h5 font-weight-bold">{{ stats.totalContents || 0 }}</h2>
+            </div>
+          </v-card-text>
+        </v-card>
+      </v-col>
+
+      <v-col cols="12" sm="6" lg="4" xl="2">
+        <v-card elevation="2" class="stat-card">
+          <v-card-text class="d-flex align-center pa-4">
+            <div class="stat-icon-wrapper bg-red-lighten-5">
+              <v-icon color="error" size="28">mdi-image-multiple</v-icon>
+            </div>
+            <div class="ml-3">
+              <p class="text-caption text-medium-emphasis mb-0">Banners</p>
+              <h2 class="text-h5 font-weight-bold">{{ stats.totalBanners || 0 }}</h2>
+            </div>
+          </v-card-text>
+        </v-card>
+      </v-col>
+
+      <v-col cols="12" sm="6" lg="4" xl="2">
+        <v-card elevation="2" class="stat-card">
+          <v-card-text class="d-flex align-center pa-4">
+            <div class="stat-icon-wrapper bg-teal-lighten-5">
+              <v-icon color="teal" size="28">mdi-account-group</v-icon>
+            </div>
+            <div class="ml-3">
+              <p class="text-caption text-medium-emphasis mb-0">Users</p>
+              <h2 class="text-h5 font-weight-bold">{{ stats.totalUsers || 0 }}</h2>
             </div>
           </v-card-text>
         </v-card>
       </v-col>
     </v-row>
 
+    <!-- Quick Actions -->
+    <!-- <v-row class="mt-2 mb-4">
+      <v-col cols="12">
+        <v-card elevation="2" class="pa-3">
+          <div class="d-flex flex-wrap ga-2">
+            <v-btn
+              color="primary"
+              variant="tonal"
+              prepend-icon="mdi-plus"
+              to="/admin/categories"
+            >
+              Add Category
+            </v-btn>
+            <v-btn
+              color="success"
+              variant="tonal"
+              prepend-icon="mdi-plus"
+              to="/admin/brands"
+            >
+              Add Brand
+            </v-btn>
+            <v-btn
+              color="purple"
+              variant="tonal"
+              prepend-icon="mdi-plus"
+              to="/admin/products"
+            >
+              Add Product
+            </v-btn>
+            <v-btn
+              color="orange"
+              variant="tonal"
+              prepend-icon="mdi-plus"
+              to="/admin/contents"
+            >
+              Add Content
+            </v-btn>
+            <v-btn
+              color="error"
+              variant="tonal"
+              prepend-icon="mdi-plus"
+              to="/admin/banners"
+            >
+              Add Banner
+            </v-btn>
+          </div>
+        </v-card>
+      </v-col>
+    </v-row> -->
+
+    <!-- Charts Row -->
+    <v-row>
+      <v-col cols="12" lg="6">
+        <v-card elevation="2">
+          <v-card-title class="d-flex align-center py-4 px-6">
+            <v-icon class="mr-2" color="primary">mdi-chart-bar</v-icon>
+            Products by Category
+          </v-card-title>
+          <v-divider />
+          <v-card-text class="pa-0">
+            <div style="height: 300px" class="pa-4">
+              <Bar v-if="chartReady && categoryChartData.labels.length" :data="categoryChartData" :options="chartOptions" />
+              <div v-else class="d-flex align-center justify-center fill-height text-medium-emphasis">
+                <div class="text-center">
+                  <v-icon size="48" color="grey-lighten-1">mdi-chart-bar</v-icon>
+                  <p class="mt-2">No category data available</p>
+                </div>
+              </div>
+            </div>
+          </v-card-text>
+        </v-card>
+      </v-col>
+
+      <v-col cols="12" lg="6">
+        <v-card elevation="2">
+          <v-card-title class="d-flex align-center py-4 px-6">
+            <v-icon class="mr-2" color="success">mdi-view-grid</v-icon>
+            Overview Stats
+          </v-card-title>
+          <v-divider />
+          <v-card-text>
+            <v-list lines="two" class="pa-0">
+              <v-list-item>
+                <template v-slot:prepend>
+                  <v-avatar color="green-lighten-5" size="40">
+                    <v-icon color="success">mdi-tag-multiple</v-icon>
+                  </v-avatar>
+                </template>
+                <v-list-item-title>Total Brands</v-list-item-title>
+                <v-list-item-subtitle>Available in system</v-list-item-subtitle>
+                <template v-slot:append>
+                  <span class="text-h6 font-weight-bold">{{ summaryData.totalBrands || 0 }}</span>
+                </template>
+              </v-list-item>
+              <v-divider inset />
+              <v-list-item>
+                <template v-slot:prepend>
+                  <v-avatar color="blue-lighten-5" size="40">
+                    <v-icon color="primary">mdi-shape</v-icon>
+                  </v-avatar>
+                </template>
+                <v-list-item-title>Active Categories</v-list-item-title>
+                <v-list-item-subtitle>Categories with products</v-list-item-subtitle>
+                <template v-slot:append>
+                  <span class="text-h6 font-weight-bold">{{ categoryChartData.labels.length }}</span>
+                </template>
+              </v-list-item>
+            </v-list>
+          </v-card-text>
+        </v-card>
+      </v-col>
+    </v-row>
+
+    <!-- Recent Products Table -->
     <v-row class="mt-4">
       <v-col cols="12">
         <v-card elevation="2">
-          <v-card-title class="py-4 px-6 d-flex align-center">
-            <v-icon class="mr-2">mdi-history</v-icon>
-            Recent Evaluations
+          <v-card-title class="d-flex align-center justify-space-between py-4 px-6">
+            <div class="d-flex align-center">
+              <v-icon class="mr-2" color="purple">mdi-package-variant</v-icon>
+              Recent Products
+            </div>
+            <v-btn variant="text" color="primary" to="/admin/products">
+              View All
+              <v-icon end>mdi-arrow-right</v-icon>
+            </v-btn>
           </v-card-title>
           <v-divider />
           
-          <v-row class="px-6 pt-4">
-            <v-col cols="12" sm="4">
-              <v-select v-model="tableFilters.year" :items="[2024, 2025, 2026]" label="Filter Year" variant="outlined" density="compact" @update:model-value="fetchTableData" />
-            </v-col>
-            <v-col cols="12" sm="4">
-              <v-select v-model="tableFilters.quarter" :items="quarterOptions" label="Filter Quarter" variant="outlined" density="compact" clearable @update:model-value="handleQuarterChange" />
-            </v-col>
-            <v-col cols="12" sm="4">
-              <v-select v-model="tableFilters.month" :items="monthOptions" label="Filter Month" variant="outlined" density="compact" clearable @update:model-value="handleMonthChange" />
-            </v-col>
-          </v-row>
+          <v-card-text class="pa-0">
+            <v-data-table
+              :headers="productHeaders"
+              :items="recentProducts"
+              :loading="productsLoading"
+              class="elevation-0"
+              :items-per-page="5"
+            >
+              <template #item.image="{ item }">
+                <v-avatar size="40" rounded="lg" class="my-2">
+                  <v-img 
+                    v-if="item.productImages && item.productImages.length" 
+                    :src="`/product/${item.productImages[0].image}`" 
+                    cover
+                  />
+                  <v-icon v-else>mdi-image</v-icon>
+                </v-avatar>
+              </template>
 
-          <v-data-table-server
-            v-model:page="page"
-            v-model:items-per-page="itemsPerPage"
-            :headers="tableHeaders"
-            :items="tableItems"
-            :items-length="tableTotal"
-            :items-per-page-options="itemsPerPageOptions"
-            :loading="tableLoading"
-            class="elevation-0"
-            @update:options="fetchTableData"
-          >
-            <template #item.score="{ item }">
-              <v-chip :color="getScoreColor(item.score)" size="small" variant="flat">
-                {{ item.score }}
-              </v-chip>
-            </template>
+              <template #item.name="{ item }">
+                <div>
+                  <p class="font-weight-medium mb-0">{{ item.name }}</p>
+                  <p class="text-caption text-medium-emphasis mb-0">{{ item.slug }}</p>
+                </div>
+              </template>
 
-            <template #item.created_at="{ item }">
-              {{ formatDate(item.created_at) }}
-            </template>
-          </v-data-table-server>
+              <template #item.category="{ item }">
+                <v-chip size="small" color="blue" variant="tonal" v-if="item.category">
+                  {{ item.category.name }}
+                </v-chip>
+                <span v-else class="text-medium-emphasis">-</span>
+              </template>
 
+              <template #item.price="{ item }">
+                <span class="font-weight-bold">${{ parseFloat(item.price || 0).toFixed(2) }}</span>
+              </template>
+
+              <template #item.status="{ item }">
+                <v-chip 
+                  :color="item.status === 1 || item.status === true || item.status === 'active' ? 'success' : 'grey'" 
+                  size="small" 
+                  variant="flat"
+                >
+                  {{ item.status === 1 || item.status === true || item.status === 'active' ? 'Active' : 'Inactive' }}
+                </v-chip>
+              </template>
+
+              <template #item.created_at="{ item }">
+                {{ formatDate(item.created_at) }}
+              </template>
+
+              <template #no-data>
+                <div class="text-center py-8">
+                  <v-icon size="48" color="grey-lighten-1">mdi-package-variant-closed</v-icon>
+                  <p class="mt-2 text-medium-emphasis">No products found</p>
+                  <v-btn color="primary" class="mt-2" to="/admin/products" variant="tonal">
+                    Add Product
+                  </v-btn>
+                </div>
+              </template>
+            </v-data-table>
+          </v-card-text>
         </v-card>
       </v-col>
     </v-row>
@@ -190,11 +309,11 @@
 </template>
 
 <script setup>
-import { ref, onMounted,computed} from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { Head } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/layout/AuthenticatedLayout.vue'
 import axios from 'axios'
-import { Bar } from 'vue-chartjs'
+import { Bar, Doughnut } from 'vue-chartjs'
 import {
   Chart as ChartJS,
   Title,
@@ -202,207 +321,167 @@ import {
   Legend,
   BarElement,
   CategoryScale,
-  LinearScale
+  LinearScale,
+  ArcElement
 } from 'chart.js'
-const years = computed(() => {
-  const startYear = 2020
-  const currentYear = new Date().getFullYear()
 
-  return Array.from(
-    { length: currentYear - startYear + 1 },
-    (_, i) => startYear + i
-  ).reverse()
-})
-ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale)
+ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, ArcElement)
 
 /* --- STATE --- */
-const stats = ref({ totalUsers: 0, totalTeams: 0, totalEvaluations: 0, totalImprovements: 0, targetScore: 0 })
-const teams = ref([])
-const availableUsers = ref([])
-const selectedTeamId = ref(null)
-const selectedUserId = ref(null)
-const chartsReady = ref(false)
+const loading = ref(false)
+const productsLoading = ref(false)
+const chartReady = ref(false)
 
-const tableLoading = ref(false)
-const tableItems = ref([])
-const tableFilters = ref({ year: new Date().getFullYear(), quarter: null, month: null })
-const tableTotal = ref(0)
-const itemsPerPage = ref(10)
-const page = ref(1)
-const itemsPerPageOptions = ref([5, 10, 25, 50, 100])
+const stats = ref({
+  totalCategories: 0,
+  totalBrands: 0,
+  totalProducts: 0,
+  totalContents: 0,
+  totalBanners: 0,
+  totalUsers: 0
+})
 
-const chartFilters = ref({ year: new Date().getFullYear() })
-const rawImprovementList = ref([])
-const evalChartData = ref({ labels: [], datasets: [] })
-const impChartData = ref({ labels: [], datasets: [] })
-
-/* --- CHART CONFIG --- */
-const barOptions = {
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: { legend: { display: false } },
-  scales: { y: { beginAtZero: true } }
-}
-
-const improvementOptions = {
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: {
-    legend: { display: false },
-    tooltip: {
-      callbacks: {
-        afterBody: (context) => {
-          const monthIndex = context[0].dataIndex + 1
-          const monthDetails = rawImprovementList.value
-            .filter(item => new Date(item.created_at).getMonth() + 1 === monthIndex)
-            .map(item => `• ${item.improvement}`)
-            .join('\n')
-          
-          return monthDetails ? `Details:\n${monthDetails}` : 'No details'
-        }
-      }
-    }
-  },
-  scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
-}
+const recentProducts = ref([])
+const productsByCategory = ref([])
+const summaryData = ref({
+  totalBrands: 0
+})
 
 /* --- TABLE CONFIG --- */
-const tableHeaders = [
-  { title: 'User', key: 'user.name' },
-  { title: 'Question', key: 'question' },
-  { title: 'Score', key: 'score' },
+const productHeaders = [
+  { title: 'Image', key: 'image', sortable: false, width: '80px' },
+  { title: 'Product', key: 'name' },
+  { title: 'Category', key: 'category' },
+  { title: 'Price', key: 'price' },
+  { title: 'Status', key: 'status' },
   { title: 'Date', key: 'created_at' }
 ]
 
-const quarterOptions = [
-  { title: 'Q1', value: 1 }, { title: 'Q2', value: 2 }, { title: 'Q3', value: 3 }, { title: 'Q4', value: 4 }
-]
+/* --- CHART CONFIG --- */
+const chartOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { 
+    legend: { display: false } 
+  },
+  scales: { 
+    y: { 
+      beginAtZero: true,
+      ticks: { stepSize: 1 }
+    } 
+  }
+}
 
-const monthOptions = [
-  { title: 'Jan', value: 1 }, { title: 'Feb', value: 2 }, { title: 'Mar', value: 3 },
-  { title: 'Apr', value: 4 }, { title: 'May', value: 5 }, { title: 'Jun', value: 6 },
-  { title: 'Jul', value: 7 }, { title: 'Aug', value: 8 }, { title: 'Sep', value: 9 },
-  { title: 'Oct', value: 10 }, { title: 'Nov', value: 11 }, { title: 'Dec', value: 12 }
-]
+const doughnutOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { 
+    legend: { 
+      position: 'right',
+      labels: { boxWidth: 12 }
+    } 
+  }
+}
+
+/* --- COMPUTED --- */
+const categoryChartData = computed(() => ({
+  labels: productsByCategory.value.map(c => c.name),
+  datasets: [{
+    label: 'Products',
+    backgroundColor: [
+      '#1976D2', '#388E3C', '#7B1FA2', '#F57C00', '#D32F2F',
+      '#0097A7', '#5D4037', '#455A64', '#C2185B', '#512DA8'
+    ],
+    data: productsByCategory.value.map(c => c.products_count)
+  }]
+}))
 
 /* --- METHODS --- */
-const onTeamChange = () => {
-  const team = teams.value.find(t => t.id === selectedTeamId.value)
-  availableUsers.value = team ? team.users : []
-  if (availableUsers.value.length > 0) {
-    selectedUserId.value = availableUsers.value[0].id
-    fetchUserChartData()
-  } else {
-    selectedUserId.value = null
-    chartsReady.value = false
+const formatDate = (date) => {
+  if (!date) return '-'
+  return new Date(date).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  })
+}
+
+const fetchStats = async () => {
+  try {
+    const { data } = await axios.get('/api/dashboard/stats')
+    stats.value = data
+  } catch (e) {
+    console.error('Failed to fetch stats:', e)
   }
 }
 
-const fetchUserChartData = async () => {
-  if (!selectedUserId.value) return
-  chartsReady.value = false
+const fetchRecentProducts = async () => {
+  productsLoading.value = true
   try {
-    const { data } = await axios.get('/api/dashboard/chart-data', {
-      params: { user_id: selectedUserId.value, year: chartFilters.value.year }
+    const { data } = await axios.get('/api/dashboard/recent-products', {
+      params: { per_page: 5 }
     })
-    
-    rawImprovementList.value = data.improvementList || []
-
-    evalChartData.value = {
-      labels: data.labels,
-      datasets: [{
-        label: 'Average Score',
-        backgroundColor: '#1E88E5',
-        data: data.scores
-      }]
-    }
-
-    impChartData.value = {
-      labels: data.labels, // Months bottom
-      datasets: [{
-        label: 'Improvement Count',
-        backgroundColor: '#43A047',
-        data: data.improvements // Label : Count
-      }]
-    }
-
-    chartsReady.value = true
+    recentProducts.value = data.data
   } catch (e) {
-    console.error(e)
-  }
-}
-
-/* --- Updated fetchTableData Method --- */
-
-const fetchTableData = async (options = {}) => {
-  tableLoading.value = true
-
-  try {
-    if (options.page) page.value = options.page
-    if (options.itemsPerPage) itemsPerPage.value = options.itemsPerPage
-
-    const params = {
-      year: tableFilters.value.year,
-      quarter: tableFilters.value.quarter,
-      month: tableFilters.value.month,
-      page: page.value,
-      per_page: itemsPerPage.value
-    }
-
-    const { data } = await axios.get('/api/dashboard/recent-evaluations', { params })
-
-    tableItems.value = data.data
-    tableTotal.value = data.total
-  } catch (e) {
-    console.error('Failed to fetch table data:', e)
+    console.error('Failed to fetch recent products:', e)
   } finally {
-    tableLoading.value = false
+    productsLoading.value = false
   }
 }
 
-
-// Update filter handlers to reset to page 1 when filters change
-const handleQuarterChange = () => { 
-  if (tableFilters.value.quarter) tableFilters.value.month = null
-  page.value = 1 
-  fetchTableData() 
-}
-
-const handleMonthChange = () => { 
-  if (tableFilters.value.month) tableFilters.value.quarter = null
-  page.value = 1
-  fetchTableData() 
-}
-const getScoreColor = (s) => (s >= stats.value.targetScore ? 'success' : s >= 60 ? 'warning' : 'error')
-const formatDate = (d) => new Date(d).toLocaleDateString()
-const getStatsAndTeamUser = async () => {
+const fetchSummary = async () => {
   try {
-    // Now this will only run once auth.isInitialized is true
-    const [s, t] = await Promise.all([
-       axios.get('/api/dashboard/stats'),
-       axios.get('/api/dashboard/teams-users')
-    ])
-    
-    stats.value = s.data
-    teams.value = t.data
-    
-    if (teams.value.length > 0) {
-      selectedTeamId.value = teams.value[0].id
-      onTeamChange()
+    const { data } = await axios.get('/api/dashboard/summary')
+    productsByCategory.value = data.productsByCategory || []
+    summaryData.value = {
+      totalBrands: data.totalBrands || 0
     }
-    fetchTableData()
+    chartReady.value = true
   } catch (e) {
-    console.error("Dashboard failed to load data", e)
+    console.error('Failed to fetch summary:', e)
   }
+}
+
+const refreshData = async () => {
+  loading.value = true
+  await Promise.all([
+    fetchStats(),
+    fetchRecentProducts(),
+    fetchSummary()
+  ])
+  loading.value = false
 }
 
 onMounted(() => {
-  // getStatsAndTeamUser is safe to call now
-  getStatsAndTeamUser()
+  refreshData()
 })
-// getStatsAndTeamUser();
-// onMounted(() => {
-//   console.error(e)
-//   }
-// })
 </script>
+
+<style scoped>
+.stat-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border-radius: 12px;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+}
+
+.stat-icon-wrapper {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bg-blue-lighten-5 { background-color: #E3F2FD; }
+.bg-green-lighten-5 { background-color: #E8F5E9; }
+.bg-purple-lighten-5 { background-color: #F3E5F5; }
+.bg-orange-lighten-5 { background-color: #FFF3E0; }
+.bg-red-lighten-5 { background-color: #FFEBEE; }
+.bg-teal-lighten-5 { background-color: #E0F2F1; }
+</style>
+

@@ -10,7 +10,7 @@
         <v-btn
           variant="text"
           class="bg-black"
-          @click="router.visit('/profile')"
+          @click="router.visit('/admin/profile')"
         >
           Back to Profile
         </v-btn>
@@ -74,7 +74,7 @@
           </v-card-text>
           <v-card-actions class="pb-4 px-4">
             <v-spacer></v-spacer>
-            <v-btn variant="text" class="bg-black" @click="router.visit('/profile')">Cancel</v-btn>
+            <v-btn variant="text" class="bg-black" @click="router.visit('/admin/profile')">Cancel</v-btn>
             <v-btn
               color="primary"
               variant="elevated"
@@ -169,7 +169,7 @@ const changePassword = async () => {
       if (formRef.value) formRef.value.reset()
 
       // Optionally redirect to profile or logout
-      router.push('/profile')
+      router.visit('/admin/profile')
     })
   } catch (error) {
     const message = error.response?.data?.message || 'Failed to change password'

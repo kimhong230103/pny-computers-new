@@ -25,13 +25,19 @@ Route::prefix('auth')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+    Route::get('/me', [AuthController::class, 'me']);
 });
+
+// Public routes for homepage
+
 
 // Dashboard routes
 Route::prefix('dashboard')->group(function () {
     Route::get('stats', [DashboardController::class, 'stats']);
     Route::get('chart-data', [DashboardController::class, 'chartData']);
     Route::get('teams-users', [DashboardController::class, 'teamsWithUsers']);
+    Route::get('recent-products', [DashboardController::class, 'recentProducts']);
+    Route::get('summary', [DashboardController::class, 'summary']);
 });
 
 // Protected routes (require Sanctum token)
@@ -78,7 +84,6 @@ Route::middleware('auth:sanctum')->group(function () {
 
     /* ===================== PERMISSIONS ===================== */
     Route::middleware('permission:read-permission')->group(function () {
-        // Route::get('permissions', [PermissionController::class, 'index']);
         Route::get('permissions/{id}', [PermissionController::class, 'show']);
     });
     
@@ -115,14 +120,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('permission:read-settings')->group(function () {
         Route::get('general-settings', [GeneralSettingController::class, 'index']);
         Route::post('general-settings', [GeneralSettingController::class, 'store'])->middleware('permission:create-settings');
+        Route::get('general-settings/target-score', [GeneralSettingController::class, 'getTargetScore']); // ← before {id}
         Route::get('general-settings/{generalSetting}', [GeneralSettingController::class, 'show']);
+        Route::put('general-settings/target-score', [GeneralSettingController::class, 'updateTargetScore'])->middleware('permission:update-settings');
         Route::put('general-settings/{generalSetting}', [GeneralSettingController::class, 'update'])->middleware('permission:update-settings');
         Route::delete('general-settings/{generalSetting}', [GeneralSettingController::class, 'destroy'])->middleware('permission:delete-settings');
-        Route::get('general-settings/target-score', [GeneralSettingController::class, 'getTargetScore']);
-        Route::put('general-settings/target-score', [GeneralSettingController::class, 'updateTargetScore'])->middleware('permission:update-settings');
     });
 
     /* ===================== CATEGORIES ===================== */
+    Route::get('categories/max-order', [CategoryController::class, 'maxOrder']); // ← before {category}
     Route::middleware('permission:read-category')->group(function () {
         Route::get('categories', [CategoryController::class, 'index']);
         Route::get('categories/{category}', [CategoryController::class, 'show']);
@@ -132,6 +138,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->middleware('permission:delete-category');
 
     /* ===================== BRANDS ===================== */
+    Route::get('brands/max-order', [BrandController::class, 'maxOrder']); // ← before {brand}
     Route::middleware('permission:read-brand')->group(function () {
         Route::get('brands', [BrandController::class, 'index']);
         Route::get('brands/{brand}', [BrandController::class, 'show']);
@@ -150,6 +157,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('category-brands/{categoryBrand}', [CategoryBrandController::class, 'destroy'])->middleware('permission:delete-category-brand');
 
     /* ===================== PRODUCTS ===================== */
+    Route::get('products/max-order', [ProductController::class, 'maxOrder']); // ← before {product}
+    Route::delete('product-images/{productImage}', [ProductController::class, 'destroyImage']);
     Route::middleware('permission:read-product')->group(function () {
         Route::get('products', [ProductController::class, 'index']);
         Route::get('products/{product}', [ProductController::class, 'show']);
@@ -159,6 +168,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('products/{product}', [ProductController::class, 'destroy'])->middleware('permission:delete-product');
 
     /* ===================== CONTENTS ===================== */
+    Route::get('contents/max-order', [ContentController::class, 'maxOrder']); // ← before wildcard
     Route::middleware('permission:read-content')->group(function () {
         Route::get('contents', [ContentController::class, 'index']);
         Route::get('contents/{content}', [ContentController::class, 'show']);
@@ -168,6 +178,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('contents/{content}', [ContentController::class, 'destroy'])->middleware('permission:delete-content');
 
     /* ===================== BANNERS ===================== */
+    Route::get('banners/max-order', [BannerController::class, 'maxOrder']); // ← before {banner}
     Route::middleware('permission:read-banner')->group(function () {
         Route::get('banners', [BannerController::class, 'index']);
         Route::get('banners/{banner}', [BannerController::class, 'show']);

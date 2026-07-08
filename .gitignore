@@ -14,7 +14,12 @@
 /auth.json
 /node_modules
 /public/build
+/public/banner
+/public/product
+/public/images/profile
 /public/hot
+/public/images/profile/*
+/public/logo/*
 /public/storage
 /storage/*.key
 /storage/pail
