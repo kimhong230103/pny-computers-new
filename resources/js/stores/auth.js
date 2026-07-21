@@ -157,3 +157,4 @@ export const useAuthStore = defineStore('auth', {
     userPermissions: (state) => state.permissions.map(p => p.slug || p.name),
   },
 })
+

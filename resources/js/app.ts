@@ -6,6 +6,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers'
 import { createApp, h } from 'vue'
 import type { DefineComponent } from 'vue'
 
+
 import moment from 'moment'
 import { createPinia } from 'pinia'
 import { ZiggyVue } from 'ziggy-js'

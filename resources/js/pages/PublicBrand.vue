@@ -1,3 +1,4 @@
+<!-- pages/PublicBrand.vue -->
 <template>
   <v-app>
     <v-main class="bg-grey-lighten-5">
@@ -153,7 +154,7 @@ const truncate = (text, length) => {
 }
 
 const fetchBrands = async () => {
-  const { data } = await axios.get('/api/brands', { params: { per_page: 1000 } })
+  const { data } = await axios.get('/brands', { params: { per_page: 1000 } })
   brands.value = data?.data || data || []
 }
 
@@ -165,7 +166,7 @@ import { watchEffect } from 'vue'
 const categoryBrands = ref([])
 
 const fetchCategoryBrands = async () => {
-  const { data } = await axios.get('/api/category-brands', { params: { per_page: 1000 } })
+  const { data } = await axios.get('/category-brands', { params: { per_page: 1000 } })
   categoryBrands.value = data?.data || data || []
 }
 
@@ -187,14 +188,16 @@ const applyFilters = async () => {
     // Since API supports category_id singular, do it per category and merge.
     const all = []
     for (const categoryId of categoryIds) {
-      const res = await axios.get('/api/products', { params: { ...params, category_id: categoryId } })
+      const res = await axios.get('/products', { params: { ...params, category_id: categoryId } })
       const list = res.data?.data || res.data || []
       all.push(...list)
     }
 
     // Deduplicate by product id
     const map = new Map(all.map(p => [p.id, p]))
-    let list = Array.from(map.values())
+    let list = Array.from(map.values()).filter(product => {
+    return Number(product.brand_id) === brandId
+})
 
     // priceRange UI only (keep current behavior)
     list = list.filter(p => {

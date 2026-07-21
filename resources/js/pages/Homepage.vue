@@ -1,1230 +1,1480 @@
+<!-- Homepage.vue -->
 <template>
-  <v-app>
-    <!-- Header / Navigation -->
-    <v-app-bar elevation="0" color="white" class="header-nav">
-      <v-container class="d-flex align-center py-0">
-        <!-- Logo -->
-        <router-link to="/" class="d-flex align-center text-decoration-none">
-          <v-img :src="'/logo.jpg'" max-height="45" max-width="130" contain class="logo-img" />
-        </router-link>
-
-        <v-spacer />
-
-        <!-- Desktop Menu -->
-        <nav class="d-none d-md-flex align-center ga-1">
-          <v-menu 
-            v-for="category in categories" 
-            :key="category.id"
-            open-on-hover
-            :close-on-content-click="false"
-          >
-            <template v-slot:activator="{ props }">
-              <v-btn 
-                variant="text" 
-                v-bind="props"
-                class="text-none menu-item font-weight-medium"
-              >
-                {{ category.name }}
-                <v-icon end size="small">mdi-chevron-down</v-icon>
-              </v-btn>
-            </template>
-            <v-list density="compact" min-width="180" class="brand-dropdown">
-              <v-list-subheader v-if="getBrandsForCategory(category.id).length">
-                Select Brand
-              </v-list-subheader>
-              <v-list-item 
-                v-for="brand in getBrandsForCategory(category.id)" 
-                :key="brand.id"
-                :to="`/products?category=${category.id}&brand=${brand.id}`"
-                class="brand-item"
-              >
-                <template v-slot:prepend>
-                  <v-avatar size="28" rounded="sm" class="mr-2">
-                    <v-img v-if="brand.logo" :src="`/brand/${brand.logo}`" />
-                    <v-icon v-else size="small">mdi-tag</v-icon>
-                  </v-avatar>
-                </template>
-                <v-list-item-title class="text-body-2">{{ brand.name }}</v-list-item-title>
-              </v-list-item>
-              <v-divider v-if="getBrandsForCategory(category.id).length" class="my-1" />
-              <v-list-item 
-                :to="`/products?category=${category.id}`"
-                class="view-all-item"
-              >
-                <v-list-item-title class="text-body-2 text-primary font-weight-medium">
-                  View All {{ category.name }} Products
-                </v-list-item-title>
-              </v-list-item>
-            </v-list>
-          </v-menu>
-          
-          <v-btn variant="text" to="/products" class="text-none font-weight-medium menu-item">
-            All Products
-          </v-btn>
-          <v-btn variant="text" to="/contents" class="text-none font-weight-medium menu-item">
-            Blog
-          </v-btn>
-        </nav>
-
-        <v-spacer />
-
-        <!-- Search & Cart -->
-        <div class="d-flex align-center ga-1">
-          <v-btn icon variant="text" class="icon-btn" @click="showSearch = true">
-            <v-icon>mdi-magnify</v-icon>
-          </v-btn>
-          <v-btn icon variant="text" class="icon-btn">
-            <v-icon>mdi-heart-outline</v-icon>
-          </v-btn>
-          <v-btn icon variant="text" class="icon-btn position-relative">
-            <v-icon>mdi-shopping-outline</v-icon>
-            <v-badge 
-              v-if="cartCount > 0" 
-              :content="cartCount" 
-              color="error" 
-              floating 
-              class="cart-badge"
-            />
-          </v-btn>
-          <v-btn 
-            v-if="!isAuthenticated" 
-            variant="flat" 
-            color="primary" 
-            to="/login"
-            class="ml-2 login-btn"
-          >
-            <v-icon start>mdi-login</v-icon>
-            Login
-          </v-btn>
-          <v-btn 
-            v-else 
-            variant="flat" 
-            color="primary" 
-            to="/admin/dashboard"
-            class="ml-2 login-btn"
-          >
-            <v-icon start>mdi-view-dashboard</v-icon>
-            Dashboard
-          </v-btn>
-          
-          <!-- Mobile Menu Button -->
-          <v-btn icon variant="text" class="d-md-none icon-btn" @click="drawer = true">
-            <v-icon>mdi-menu</v-icon>
-          </v-btn>
-        </div>
-      </v-container>
-    </v-app-bar>
-
-    <!-- Mobile Navigation Drawer -->
-    <v-navigation-drawer v-model="drawer" temporary location="right" width="300">
-      <div class="pa-4 bg-primary">
-        <div class="d-flex align-center">
-          <v-img :src="'/logo.jpg'" max-height="35" max-width="100" contain />
-        </div>
-      </div>
-      <v-list nav>
-        <v-list-item class="mb-2">
-          <v-list-item-title class="text-h6 font-weight-bold">Menu</v-list-item-title>
-        </v-list-item>
-        <v-divider class="mb-2" />
-        
-        <!-- Categories with sub-items -->
-        <v-list-group v-for="category in categories" :key="category.id" :value="category.name">
-          <template v-slot:activator="{ props }">
-            <v-list-item v-bind="props" :title="category.name" />
-          </template>
-          <v-list-item
-            v-for="brand in getBrandsForCategory(category.id)"
-            :key="brand.id"
-            :title="`  └ ${brand.name}`"
-            :to="`/products?category=${category.id}&brand=${brand.id}`"
-            class="pl-6"
-          />
-          <v-list-item
-            :title="`  └ View All`"
-            :to="`/products?category=${category.id}`"
-            class="pl-6 text-primary"
-          />
-        </v-list-group>
-        
-        <v-divider class="my-2" />
-        <v-list-item to="/products" title="All Products" prepend-icon="mdi-view-grid" />
-        <v-list-item to="/contents" title="Blog" prepend-icon="mdi-post" />
-      </v-list>
-    </v-navigation-drawer>
-
-    <!-- Search Dialog -->
-    <v-dialog v-model="showSearch" max-width="600" transition="dialog-top-transition">
-      <v-card class="search-card">
-        <v-text-field
-          v-model="searchQuery"
-          placeholder="Search for products..."
-          prepend-inner-icon="mdi-magnify"
-          variant="solo-filled"
-          flat
-          hide-details
-          autofocus
-          class="search-input"
-          @keyup.enter="search"
-        />
-        <v-card-actions class="pa-4 pt-0">
-          <v-spacer />
-          <v-btn variant="text" @click="showSearch = false">Cancel</v-btn>
-          <v-btn color="primary" variant="flat" @click="search">Search</v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
-
-    <!-- Main Content -->
-    <v-main class="main-content">
-      <!-- Hero Section with Banners -->
-      <section v-if="activeBanners.length" class="hero-section">
-        <v-carousel 
-          cycle 
-          height="600" 
-          hide-delimiter-background 
-          show-arrows="hover"
-          interval="5000"
-          delimiter-icon="mdi-circle-small"
-        >
-          <v-carousel-item
-            v-for="banner in activeBanners"
-            :key="banner.id"
-            :src="`/banner/${banner.image}`"
-            cover
-          >
-            <div class="hero-overlay d-flex align-center">
-              <v-container>
-                <v-row justify="start">
-                  <v-col cols="12" md="7" lg="6">
-                    <v-slide-y-transition appear>
-                      <div class="hero-content">
-                        <h1 class="text-h2 text-md-h1 font-weight-bold text-white hero-title">
-                          {{ banner.title || 'Welcome to PNy Computer' }}
-                        </h1>
-                        <p class="text-h6 text-white mt-4 hero-desc opacity-90">
-                          {{ banner.description || 'Discover amazing products at great prices with premium quality' }}
-                        </p>
-                        <div class="mt-8">
-                          <v-btn 
-                            color="white" 
-                            size="x-large" 
-                            to="/products"
-                            class="hero-btn mr-4 mb-2"
-                          >
-                            Shop Now
-                            <v-icon end>mdi-arrow-right</v-icon>
-                          </v-btn>
-                          <v-btn 
-                            variant="outlined" 
-                            color="white" 
-                            size="x-large"
-                            to="/contents"
-                            class="hero-btn mb-2"
-                          >
-                            Learn More
-                          </v-btn>
-                        </div>
-                      </div>
-                    </v-slide-y-transition>
-                  </v-col>
-                </v-row>
-              </v-container>
-            </div>
-          </v-carousel-item>
-        </v-carousel>
-      </section>
-
-      <!-- Features Bar -->
-      <section class="features-bar py-4">
-        <v-container>
-          <v-row>
-            <v-col cols="6" md="3" class="text-center">
-              <v-icon size="36" color="primary" class="mb-2">mdi-truck-fast</v-icon>
-              <h4 class="text-subtitle-2 font-weight-bold">Free Shipping</h4>
-              <p class="text-caption text-medium-emphasis">On orders over $50</p>
-            </v-col>
-            <v-col cols="6" md="3" class="text-center">
-              <v-icon size="36" color="primary" class="mb-2">mdi-shield-check</v-icon>
-              <h4 class="text-subtitle-2 font-weight-bold">Secure Payment</h4>
-              <p class="text-caption text-medium-emphasis">100% secure checkout</p>
-            </v-col>
-            <v-col cols="6" md="3" class="text-center">
-              <v-icon size="36" color="primary" class="mb-2">mdi-refresh</v-icon>
-              <h4 class="text-subtitle-2 font-weight-bold">Easy Returns</h4>
-              <p class="text-caption text-medium-emphasis">30-day return policy</p>
-            </v-col>
-            <v-col cols="6" md="3" class="text-center">
-              <v-icon size="36" color="primary" class="mb-2">mdi-headset</v-icon>
-              <h4 class="text-subtitle-2 font-weight-bold">24/7 Support</h4>
-              <p class="text-caption text-medium-emphasis">Dedicated support team</p>
-            </v-col>
-          </v-row>
-        </v-container>
-      </section>
-
-      <!-- Categories Section -->
-      <section class="py-16 categories-section">
-        <v-container>
-          <div class="text-center mb-12">
-            <v-chip color="primary" variant="tonal" class="mb-3">Browse</v-chip>
-            <h2 class="text-h3 font-weight-bold mb-3">Shop by Category</h2>
-            <p class="text-body-1 text-medium-emphasis mx-auto" style="max-width: 600px;">
-              Explore our wide range of products across different categories
-            </p>
-          </div>
-          
-          <v-row>
-            <v-col 
-              v-for="(category, index) in categories" 
-              :key="category.id"
-              cols="6" 
-              sm="4" 
-              md="3"
-            >
-              <v-card 
-                class="category-card h-100"
-                :to="`/products?category=${category.id}`"
-                :style="{ animationDelay: `${index * 0.1}s` }"
-              >
-                <div class="category-icon-wrapper">
-                  <v-icon size="52" color="primary">mdi-shape</v-icon>
-                </div>
-                <v-card-text class="text-center pt-0">
-                  <h3 class="text-h6 font-weight-bold mb-1">{{ category.name }}</h3>
-                  <p class="text-body-2 text-medium-emphasis">
-                    {{ getProductCount(category.id) }} products
-                  </p>
-                </v-card-text>
-                <div class="category-arrow">
-                  <v-icon>mdi-arrow-right</v-icon>
-                </div>
-              </v-card>
-            </v-col>
-          </v-row>
-        </v-container>
-      </section>
-
-      <!-- Featured Products -->
-      <section class="py-16 bg-grey-lighten-5 featured-section">
-        <v-container>
-          <div class="d-flex flex-wrap justify-space-between align-center mb-8 ga-4">
-            <div>
-              <v-chip color="primary" variant="tonal" class="mb-2">Popular</v-chip>
-              <h2 class="text-h3 font-weight-bold">Featured Products</h2>
-              <p class="text-body-1 text-medium-emphasis mt-1">Handpicked just for you</p>
-            </div>
-            <v-btn variant="outlined" size="large" to="/products" class="view-all-btn">
-              View All Products
-              <v-icon end>mdi-arrow-right</v-icon>
-            </v-btn>
-          </div>
-          
-          <v-row v-if="featuredProducts.length">
-<v-col 
-              v-for="product in featuredProducts"
-              :key="product.id"
-              cols="12" 
-              sm="6" 
-              md="4" 
-              lg="3"
-            >
-              <v-card class="product-card h-100" :to="`/product/${product.id}`">
-                <div class="product-image-wrapper">
-                  <v-img
-                    :src="product.productImages && product.productImages.length 
-                      ? `/product/${product.productImages[0].image}` 
-                      : '/logo.jpg'"
-                    height="220"
-                    cover
-                    class="product-image"
-                  >
-                    <template v-slot:placeholder>
-                      <v-row class="fill-height" align="center" justify="center">
-                        <v-progress-circular indeterminate color="primary" />
-                      </v-row>
-                    </template>
-                  </v-img>
-                  <div class="product-actions">
-                    <v-btn 
-                      icon 
-                      size="small" 
-                      color="white" 
-                      class="action-btn"
-                      @click.prevent="addToWishlist(product)"
-                    >
-                      <v-icon color="grey-darken-3">mdi-heart-outline</v-icon>
-                    </v-btn>
-                    <v-btn 
-                      icon 
-                      size="small" 
-                      color="white" 
-                      class="action-btn"
-                      @click.prevent="quickView(product)"
-                    >
-                      <v-icon color="grey-darken-3">mdi-eye-outline</v-icon>
-                    </v-btn>
-                    <v-btn 
-                      icon 
-                      size="small" 
-                      color="white" 
-                      class="action-btn"
-                      @click.prevent="addToCart(product)"
-                    >
-                      <v-icon color="grey-darken-3">mdi-cart-plus</v-icon>
-                    </v-btn>
-                  </div>
-                </div>
-                
-                <v-card-text class="pb-2">
-                  <p class="text-caption text-primary font-weight-medium mb-1 category-tag">
-                    {{ product.category?.name }}
-                  </p>
-                  <h3 class="text-subtitle-1 font-weight-bold mb-2 product-name">
-                    {{ product.name }}
-                  </h3>
-                  <p v-if="product.description" class="text-body-2 text-medium-emphasis product-desc">
-                    {{ truncate(product.description, 60) }}
-                  </p>
-                </v-card-text>
-                <v-card-actions class="pt-0 px-4 pb-4">
-                  <div class="d-flex align-center justify-space-between width-100">
-                    <div>
-                      <span class="text-h6 font-weight-bold text-primary">
-                        ${{ parseFloat(product.price || 0).toFixed(2) }}
-                      </span>
-                      <span v-if="product.original_price" class="text-body-2 text-medium-emphasis text-decoration-line-through ml-2">
-                        ${{ parseFloat(product.original_price).toFixed(2) }}
-                      </span>
-                    </div>
-                    <v-btn 
-                      icon 
-                      color="primary" 
-                      variant="flat"
-                      size="small"
-                      @click.prevent="addToCart(product)"
-                    >
-                      <v-icon>mdi-cart-plus</v-icon>
-                    </v-btn>
-                  </div>
-                </v-card-actions>
-              </v-card>
-            </v-col>
-          </v-row>
-
-          <div v-else class="text-center py-16">
-            <v-icon size="80" color="grey-lighten-2">mdi-package-variant-closed</v-icon>
-            <p class="mt-4 text-h6 text-medium-emphasis">No products available yet</p>
-            <v-btn color="primary" variant="tonal" to="/products" class="mt-4">
-              Browse All Products
-            </v-btn>
-          </div>
-        </v-container>
-      </section>
-
-      <!-- Promo Banner Section -->
-      <section class="py-16 promo-section">
-        <v-container>
-          <v-row>
-            <v-col cols="12" md="6">
-              <v-card class="promo-card promo-card-1" to="/products">
-                <v-card-text>
-                  <v-chip color="error" variant="flat" class="mb-2">Sale 20% Off</v-chip>
-                  <h3 class="text-h4 font-weight-bold mb-2">Computer Accessories</h3>
-                  <p class="text-body-1 mb-4">Upgrade your setup with premium accessories</p>
-                  <v-btn color="white" variant="flat">
-                    Shop Now
-                    <v-icon end>mdi-arrow-right</v-icon>
-                  </v-btn>
-                </v-card-text>
-              </v-card>
-            </v-col>
-            <v-col cols="12" md="6">
-              <v-card class="promo-card promo-card-2" to="/products">
-                <v-card-text>
-                  <v-chip color="warning" variant="flat" class="mb-2">New Arrivals</v-chip>
-                  <h3 class="text-h4 font-weight-bold mb-2">Gaming Gear</h3>
-                  <p class="text-body-1 mb-4">Level up your gaming experience</p>
-                  <v-btn color="white" variant="flat">
-                    Shop Now
-                    <v-icon end>mdi-arrow-right</v-icon>
-                  </v-btn>
-                </v-card-text>
-              </v-card>
-            </v-col>
-          </v-row>
-        </v-container>
-      </section>
-
-      <!-- Latest Blog Posts -->
-      <section v-if="recentContents.length" class="py-16 bg-grey-lighten-5 blog-section">
-        <v-container>
-          <div class="text-center mb-12">
-            <v-chip color="primary" variant="tonal" class="mb-3">Blog</v-chip>
-            <h2 class="text-h3 font-weight-bold mb-3">Latest News & Tips</h2>
-            <p class="text-body-1 text-medium-emphasis mx-auto" style="max-width: 600px;">
-              Stay updated with our latest articles and shopping guides
-            </p>
-          </div>
-          
-          <v-row>
-            <v-col 
-              v-for="content in recentContents" 
-              :key="content.id"
-              cols="12" 
-              md="4"
-            >
-              <v-card class="blog-card h-100" :to="`/content/${content.id}`">
-                <v-img
-                  v-if="content.image"
-                  :src="`/content/${content.image}`"
-                  height="200"
-                  cover
-                  class="blog-image"
-                />
-                <div v-else class="blog-placeholder">
-                  <v-icon size="48" color="grey-lighten-1">mdi-post</v-icon>
-                </div>
-                <v-card-text>
-                  <div class="d-flex align-center mb-3">
-                    <v-icon size="small" class="mr-1">mdi-calendar</v-icon>
-                    <span class="text-caption">{{ formatDate(content.created_at) }}</span>
-                  </div>
-                  <h3 class="text-subtitle-1 font-weight-bold mb-2 blog-title">
-                    {{ content.title }}
-                  </h3>
-                  <p class="text-body-2 text-medium-emphasis blog-excerpt">
-                    {{ truncate(content.description, 100) }}
-                  </p>
-                  <v-btn variant="text" color="primary" class="px-0 mt-2 read-more-btn">
-                    Read More
-                    <v-icon end size="small">mdi-arrow-right</v-icon>
-                  </v-btn>
-                </v-card-text>
-              </v-card>
-            </v-col>
-          </v-row>
-        </v-container>
-      </section>
-
-      <!-- Newsletter Section -->
-      <section class="py-16 newsletter-section">
-        <v-container>
-          <v-row justify="center">
-            <v-col cols="12" md="8" lg="6">
-              <div class="text-center">
-                <v-icon size="48" color="primary" class="mb-4">mdi-email-newsletter</v-icon>
-                <h2 class="text-h4 font-weight-bold mb-3">Subscribe to Our Newsletter</h2>
-                <p class="text-body-1 text-medium-emphasis mb-6">
-                  Get the latest updates on new products and upcoming sales
-                </p>
-                <v-text-field
-                  v-model="newsletterEmail"
-                  placeholder="Enter your email address"
-                  variant="outlined"
-                  density="comfortable"
-                  class="newsletter-input"
+    <HomepageLayout>
+        <section class="hero-section">
+            <div class="hero-grid-lines" aria-hidden="true"></div>
+            <v-container>
+                <v-carousel
+                    cycle
+                    height="500"
+                    hide-delimiter-background
+                    show-arrows="hover"
+                    interval="6500"
+                    class="hero-carousel"
                 >
-                  <template v-slot:append>
-                    <v-btn color="primary" variant="flat" @click="subscribeNewsletter">
-                      Subscribe
-                    </v-btn>
-                  </template>
-                </v-text-field>
-                <p class="text-caption text-medium-emphasis mt-3">
-                  By subscribing, you agree to our Privacy Policy
-                </p>
-              </div>
-            </v-col>
-          </v-row>
-        </v-container>
-      </section>
-    </v-main>
+                    <v-carousel-item
+                        v-for="banner in heroSlides"
+                        :key="banner.id"
+                    >
+                        <v-row align="center" class="fill-height hero-row">
+                            <v-col cols="12" md="6" class="hero-copy-col">
+                                <span class="hero-badge">{{ banner.tag }}</span>
+                                <h1 class="hero-title">{{ banner.title }}</h1>
+                                <p class="hero-desc">
+                                    {{ banner.description }}
+                                </p>
+                                <div class="spec-ticker" aria-hidden="true">
+                                    <v-icon size="14" class="mr-2"
+                                        >mdi-chip</v-icon
+                                    >
+                                    <span class="spec-ticker-text">{{
+                                        currentSpecLine
+                                    }}</span>
+                                    <span class="spec-cursor">▍</span>
+                                </div>
+                                <div class="mt-7 d-flex flex-wrap ga-3">
+                                    <v-btn
+                                        size="large"
+                                        to="/products"
+                                        class="hero-btn hero-btn-primary text-none"
+                                    >
+                                        Shop Now
+                                        <v-icon end size="16"
+                                            >mdi-arrow-right</v-icon
+                                        >
+                                    </v-btn>
+                                    <v-btn
+                                        variant="outlined"
+                                        size="large"
+                                        to="/contents"
+                                        class="hero-btn hero-btn-ghost text-none"
+                                        >Learn More</v-btn
+                                    >
+                                </div>
+                            </v-col>
+                            <v-col cols="12" md="6" class="hero-image-col">
+                                <div class="hero-image-frame">
+                                    <div class="hero-image-corner tl"></div>
+                                    <div class="hero-image-corner br"></div>
+                                    <v-img
+                                        :src="banner.image"
+                                        cover
+                                        class="hero-image"
+                                    />
+                                </div>
+                            </v-col>
+                        </v-row>
+                    </v-carousel-item>
+                </v-carousel>
+            </v-container>
+        </section>
 
-    <!-- Footer -->
-    <v-footer class="bg-grey-darken-4 py-16 footer-section">
-      <v-container>
-        <v-row>
-          <v-col cols="12" md="4" class="mb-8 mb-md-0">
-            <router-link to="/" class="d-flex align-center text-decoration-none mb-4">
-              <v-img :src="'/logo.jpg'" max-height="50" max-width="150" contain />
-            </router-link>
-            <p class="text-body-2 text-grey-lighten-1 mb-4 footer-desc">
-              Your one-stop shop for all computer needs. Quality products at great prices with exceptional customer service.
-            </p>
-            <div class="d-flex ga-2">
-              <v-btn icon variant="tonal" color="grey-lighten-1" size="small">
-                <v-icon>mdi-facebook</v-icon>
-              </v-btn>
-              <v-btn icon variant="tonal" color="grey-lighten-1" size="small">
-                <v-icon>mdi-twitter</v-icon>
-              </v-btn>
-              <v-btn icon variant="tonal" color="grey-lighten-1" size="small">
-                <v-icon>mdi-instagram</v-icon>
-              </v-btn>
-              <v-btn icon variant="tonal" color="grey-lighten-1" size="small">
-                <v-icon>mdi-youtube</v-icon>
-              </v-btn>
-            </div>
-          </v-col>
-          <v-col cols="6" md="2">
-            <h4 class="text-subtitle-1 font-weight-bold mb-4 text-white">Shop</h4>
-            <div class="d-flex flex-column ga-2">
-              <router-link 
-                v-for="category in categories.slice(0, 5)" 
-                :key="category.id"
-                :to="`/products?category=${category.id}`"
-                class="footer-link"
-              >
-                {{ category.name }}
-              </router-link>
-              <router-link to="/products" class="footer-link">
-                All Products
-              </router-link>
-            </div>
-          </v-col>
-          <v-col cols="6" md="2">
-            <h4 class="text-subtitle-1 font-weight-bold mb-4 text-white">Account</h4>
-            <div class="d-flex flex-column ga-2">
-              <router-link to="/login" class="footer-link">
-                Login
-              </router-link>
-              <router-link to="/admin/dashboard" class="footer-link">
-                My Account
-              </router-link>
-              <router-link to="/products" class="footer-link">
-                Wishlist
-              </router-link>
-              <router-link to="/products" class="footer-link">
-                Orders
-              </router-link>
-            </div>
-          </v-col>
-          <v-col cols="6" md="2">
-            <h4 class="text-subtitle-1 font-weight-bold mb-4 text-white">Support</h4>
-            <div class="d-flex flex-column ga-2">
-              <router-link to="/contents" class="footer-link">
-                FAQ
-              </router-link>
-              <router-link to="/contents" class="footer-link">
-                Shipping
-              </router-link>
-              <router-link to="/contents" class="footer-link">
-                Returns
-              </router-link>
-              <router-link to="/contents" class="footer-link">
-                Contact Us
-              </router-link>
-            </div>
-          </v-col>
-          <v-col cols="6" md="2">
-            <h4 class="text-subtitle-1 font-weight-bold mb-4 text-white">Contact</h4>
-            <div class="d-flex flex-column ga-3 text-body-2 text-grey-lighten-1">
-              <p class="d-flex align-start">
-                <v-icon size="small" class="mr-2 mt-1">mdi-map-marker</v-icon>
-                123 Store Street, City
-              </p>
-              <p class="d-flex align-center">
-                <v-icon size="small" class="mr-2">mdi-email</v-icon>
-                info@pnycomputer.com
-              </p>
-              <p class="d-flex align-center">
-                <v-icon size="small" class="mr-2">mdi-phone</v-icon>
-                +1 234 567 890
-              </p>
-            </div>
-          </v-col>
-        </v-row>
-        <v-divider class="my-8" color="grey-darken-3" />
-        <div class="d-flex flex-wrap justify-space-between align-center ga-4">
-          <div class="text-body-2 text-grey-lighten-1">
-            &copy; {{ new Date().getFullYear() }} PNy Computer. All rights reserved.
-          </div>
-          <div class="d-flex align-center ga-4">
-            <v-img :src="'/visa.png'" max-height="24" max-width="40" contain v-if="false" />
-            <span class="text-caption text-grey-lighten-1">Powered by Laravel & Vue</span>
-          </div>
-        </div>
-      </v-container>
-    </v-footer>
+        <!-- Brand Strip -->
+        <section v-if="brands.length" class="brand-strip">
+            <v-container>
+                <div class="brand-strip-eyebrow">Authorized retailer for</div>
+                <div class="brand-strip-row">
+                    <span
+                        v-for="brand in brands.slice(0, 6)"
+                        :key="brand.id"
+                        class="brand-strip-name"
+                        >{{ brand.name }}</span
+                    >
+                </div>
+            </v-container>
+        </section>
 
-    <!-- Snackbar for notifications -->
-    <v-snackbar v-model="snackbar" :timeout="2000" :color="snackbarColor">
-      {{ snackbarText }}
-      <template v-slot:actions>
-        <v-btn variant="text" @click="snackbar = false">Close</v-btn>
-      </template>
-    </v-snackbar>
-  </v-app>
+        <!-- Category Tiles -->
+        <section class="categories-section">
+            <v-container>
+                <div class="section-eyebrow">Browse</div>
+                <h2 class="section-title mb-8">Shop by category</h2>
+                <div class="category-tile-row">
+                    <router-link
+                        v-for="category in categories"
+                        :key="category.id"
+                        :to="`/products?category=${category.id}`"
+                        class="category-tile-item text-decoration-none"
+                    >
+                        <div class="category-tile">
+                            <v-icon size="26">{{
+                                categoryIcon(category.name)
+                            }}</v-icon>
+                        </div>
+                        <span class="category-tile-label">{{
+                            category.name
+                        }}</span>
+                    </router-link>
+                </div>
+            </v-container>
+        </section>
+
+        <!-- Flash Sale -->
+        <section v-if="dealProducts.length" class="flash-sale-section">
+            <v-container>
+                <v-row align="center">
+                    <v-col cols="12" md="5" class="flash-copy-col">
+                        <span class="flash-tag"
+                            ><v-icon size="14" class="mr-1">mdi-flash</v-icon>
+                            Flash Sale</span
+                        >
+                        <div class="flash-timer">
+                            <div
+                                v-for="(unit, i) in timerUnits"
+                                :key="i"
+                                class="flash-timer-unit"
+                            >
+                                <span class="flash-timer-value">{{
+                                    unit
+                                }}</span>
+                                <span class="flash-timer-label">{{
+                                    timerLabels[i]
+                                }}</span>
+                            </div>
+                        </div>
+                        <h2 class="flash-title">Hot deals on graphics cards</h2>
+                        <p class="flash-desc">
+                            Unbeatable prices on the world's most powerful GPUs.
+                            Limited stock, limited time.
+                        </p>
+                        <v-btn
+                            to="/products"
+                            variant="flat"
+                            size="large"
+                            class="flash-btn text-none"
+                            >Shop the Deals
+                            <v-icon end size="16">mdi-flash</v-icon></v-btn
+                        >
+                    </v-col>
+                    <v-col cols="12" md="7" class="flash-slide-col">
+                        <!-- Slider nav arrows -->
+                        <button
+                            type="button"
+                            class="flash-nav flash-nav-prev"
+                            :disabled="!canScrollPrev"
+                            @click="scrollDeals(-1)"
+                            aria-label="Previous deals"
+                        >
+                            <v-icon size="18">mdi-chevron-left</v-icon>
+                        </button>
+                        <button
+                            type="button"
+                            class="flash-nav flash-nav-next"
+                            :disabled="!canScrollNext"
+                            @click="scrollDeals(1)"
+                            aria-label="Next deals"
+                        >
+                            <v-icon size="18">mdi-chevron-right</v-icon>
+                        </button>
+
+                        <div
+                            ref="dealsTrack"
+                            class="flash-slide-track"
+                            @scroll="updateDealsScrollState"
+                        >
+                            <v-card
+                                v-for="product in dealProducts"
+                                :key="product.id"
+                                class="deal-card deal-slide-item"
+                                variant="flat"
+                                :to="`/product/${product.id}`"
+                                @click="openProductModal(product)"
+                            >
+                                <span class="deal-badge"
+                                    >−{{ discountPct(product) }}%</span
+                                >
+                                <v-img
+                                    :src="
+                                        product.image
+                                            ? `/product/${product.image}`
+                                            : '/logo.jpg'
+                                    "
+                                    height="150"
+                                    contain
+                                    class="deal-image"
+                                />
+                                <v-card-text class="pt-2">
+                                    <h4 class="deal-name">
+                                        {{ product.name }}
+                                    </h4>
+                                    <div class="deal-price-row">
+                                        <span class="deal-price-current"
+                                            >${{
+                                                parseFloat(
+                                                    product.price || 0,
+                                                ).toFixed(2)
+                                            }}</span
+                                        >
+                                        <span
+                                            v-if="product.original_price"
+                                            class="deal-price-original"
+                                            >${{
+                                                parseFloat(
+                                                    product.original_price,
+                                                ).toFixed(2)
+                                            }}</span
+                                        >
+                                    </div>
+                                </v-card-text>
+                            </v-card>
+                        </div>
+                    </v-col>
+                </v-row>
+            </v-container>
+        </section>
+
+        <!-- Best Selling Products -->
+        <section
+            v-for="category in productsByCategory"
+            :key="category.id"
+            class="py-16 featured-section"
+        >
+            <v-container v-if="category.products.length">
+                <div
+                    class="d-flex justify-space-between align-center mb-8 brandborder"
+                >
+                    <div>
+                        <h3 class="section-title section-titlep mb-0">
+                            {{ category.name }}
+                        </h3>
+                    </div>
+                    <v-btn
+                        variant="text"
+                        :to="`/products?category=${category.id}`"
+                        class="text-none"
+                        >View All <v-icon end>mdi-arrow-right</v-icon></v-btn
+                    >
+                </div>
+                <v-row>
+                    <v-col
+                        v-for="product in category.products"
+                        :key="product.id"
+                        cols="12"
+                        sm="6"
+                        md="3"
+                    >
+                        <v-card
+                            class="product-card"
+                            variant="flat"
+                            :to="`/product/${product.id}`"
+                            @click="openProductModal(product)"
+                        >
+                            <div class="product-image-wrapper">
+                                <v-img
+                                    :src="
+                                        product.image
+                                            ? `/product/${product.image}`
+                                            : '/logo.jpg'
+                                    "
+                                    height="180"
+                                    cover
+                                    class="product-image"
+                                >
+                                    <template #placeholder
+                                        ><v-row
+                                            class="fill-height"
+                                            align="center"
+                                            justify="center"
+                                            ><v-progress-circular
+                                                indeterminate
+                                                size="22" /></v-row
+                                    ></template>
+                                </v-img>
+                                <div class="product-actions">
+                                    <v-btn
+                                        icon
+                                        size="small"
+                                        class="action-btn"
+                                        @click.stop="openProductModal(product)"
+                                        ><v-icon size="16"
+                                            >mdi-eye-outline</v-icon
+                                        ></v-btn
+                                    >
+                                    <v-btn
+                                        icon
+                                        size="small"
+                                        class="action-btn"
+                                        @click.stop="addToCart(product)"
+                                        ><v-icon size="16"
+                                            >mdi-cart-outline</v-icon
+                                        ></v-btn
+                                    >
+                                </div>
+                            </div>
+                            <v-card-text class="pb-3">
+                                <p class="category-tag">
+                                    {{ product.category?.name }}
+                                </p>
+                                <h3 class="product-name">{{ product.name }}</h3>
+                                <div class="price-strip">
+                                    <span class="price-strip-current"
+                                        >${{
+                                            parseFloat(
+                                                product.price || 0,
+                                            ).toFixed(2)
+                                        }}</span
+                                    >
+                                    <span
+                                        v-if="product.original_price"
+                                        class="price-strip-original"
+                                        >${{
+                                            parseFloat(
+                                                product.original_price,
+                                            ).toFixed(2)
+                                        }}</span
+                                    >
+                                    <v-spacer />
+                                    <v-btn
+                                        icon
+                                        variant="flat"
+                                        size="x-small"
+                                        class="cart-add-btn"
+                                        @click.prevent="addToCart(product)"
+                                        ><v-icon size="16"
+                                            >mdi-plus</v-icon
+                                        ></v-btn
+                                    >
+                                </div>
+                            </v-card-text>
+                        </v-card>
+                    </v-col>
+                </v-row>
+            </v-container>
+        </section>
+
+        <!-- Latest Blog Posts -->
+        <section v-if="recentContents.length" class="py-16 blog-section">
+            <v-container>
+                <div class="section-head mb-10 text-center mx-auto">
+                    <div class="section-eyebrow">From the team</div>
+                    <h2 class="section-title">Latest news &amp; guides</h2>
+                    <p class="section-sub">
+                        Build guides, comparisons, and updates from the PNY
+                        Computer team.
+                    </p>
+                </div>
+                <v-row>
+                    <v-col
+                        v-for="content in recentContents"
+                        :key="content.id"
+                        cols="12"
+                        md="4"
+                    >
+                        <v-card
+                            class="blog-card"
+                            variant="flat"
+                            :to="`/content/${content.id}`"
+                        >
+                            <v-img
+                                v-if="content.image"
+                                :src="`/content/${content.image}`"
+                                height="190"
+                                cover
+                                class="blog-image"
+                            />
+                            <div v-else class="blog-placeholder">
+                                <v-icon size="36"
+                                    >mdi-file-document-outline</v-icon
+                                >
+                            </div>
+                            <v-card-text>
+                                <span class="blog-date">{{
+                                    formatDate(content.created_at)
+                                }}</span>
+                                <h3 class="blog-title">{{ content.title }}</h3>
+                                <p class="blog-excerpt">
+                                    {{ truncate(content.description, 100) }}
+                                </p>
+                                <span class="read-more-btn"
+                                    >Read article
+                                    <v-icon end size="14"
+                                        >mdi-arrow-right</v-icon
+                                    ></span
+                                >
+                            </v-card-text>
+                        </v-card>
+                    </v-col>
+                </v-row>
+            </v-container>
+        </section>
+
+        <!-- Newsletter -->
+        <section class="py-16 newsletter-section">
+            <div class="newsletter-grid-lines" aria-hidden="true"></div>
+            <v-container>
+                <v-row justify="center">
+                    <v-col cols="12" md="8" lg="6">
+                        <div class="text-center">
+                            <v-icon size="22" class="newsletter-icon"
+                                >mdi-email-fast-outline</v-icon
+                            >
+                            <h2 class="newsletter-title">
+                                Get restock &amp; price-drop alerts
+                            </h2>
+                            <p class="newsletter-sub">
+                                New arrivals and upcoming sales, straight to
+                                your inbox.
+                            </p>
+                            <v-text-field
+                                v-model="newsletterEmail"
+                                placeholder="you@email.com"
+                                variant="outlined"
+                                density="comfortable"
+                                class="newsletter-input"
+                                hide-details
+                            >
+                                <template v-slot:append>
+                                    <v-btn
+                                        variant="flat"
+                                        class="newsletter-btn text-none"
+                                        @click="subscribeNewsletter"
+                                        >Subscribe</v-btn
+                                    >
+                                </template>
+                            </v-text-field>
+                            <p class="newsletter-fine">
+                                By subscribing, you agree to our Privacy Policy.
+                            </p>
+                        </div>
+                    </v-col>
+                </v-row>
+            </v-container>
+        </section>
+
+        <!-- Modal (ដាក់នៅទីនេះ ដើម្បីឱ្យ Layout ទទួលយក Emit របស់វាផងដែរ) -->
+        <ProductDetailModal
+            v-model="showProductModal"
+            :product="selectedProduct"
+            @add-to-cart="handleAddToCart"
+            @close="closeProductModal"
+        />
+    </HomepageLayout>
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
-import { useRouter } from 'vue-router'
-import axios from 'axios'
+import { ref, onMounted, onBeforeUnmount, computed, watch, nextTick } from "vue";
+import { useRouter } from "vue-router";
+import axios from "axios";
+import ProductDetailModal from "./ProductDetailModal.vue";
+import HomepageLayout from "../layout/HomepageLayout.vue";
+import { useCart } from "../stores/useCart";
 
-const router = useRouter()
+const router = useRouter();
 
-// Create a custom axios instance for public API calls
+// ប្រើ Axios ដើម្បីទាញទិន្នន័យដោយខ្លួនឯង
 const publicAxios = axios.create({
-  baseURL: window.location.origin,
-  headers: {
-    'Accept': 'application/json'
-  }
-})
+    baseURL: window.location.origin,
+    headers: { Accept: "application/json" },
+});
 
+const { addToCart } = useCart();
 // State
-const drawer = ref(false)
-const showSearch = ref(false)
-const searchQuery = ref('')
-const cartCount = ref(0)
-const wishlistCount = ref(0)
-const snackbar = ref(false)
-const snackbarText = ref('')
-const snackbarColor = ref('success')
-const newsletterEmail = ref('')
+const categories = ref([]);
+const products = ref([]);
+const brands = ref([]);
+const banners = ref([]);
+const contents = ref([]);
+const categoryBrands = ref([]);
+const isAuthenticated = ref(false);
 
-// Data
-const categories = ref([])
-const products = ref([])
-const brands = ref([])
-const banners = ref([])
-const contents = ref([])
-const categoryBrands = ref([])
-const isAuthenticated = ref(false)
+const newsletterEmail = ref("");
+const showProductModal = ref(false);
+const selectedProduct = ref(null);
 
-// Computed
-const activeBanners = computed(() => {
-  return banners.value.filter(b => b.status === 1 || b.status === true)
-})
+// Flash sale slider
+const dealsTrack = ref(null);
+const canScrollPrev = ref(false);
+const canScrollNext = ref(false);
 
-const featuredProducts = computed(() => {
-  // Get products with status 1 (active) or no status field
-  const activeProducts = products.value.filter(p => p.status === 1 || p.status === undefined || p.status === null)
-  return activeProducts.slice(0, 8)
-})
+const updateDealsScrollState = () => {
+    const el = dealsTrack.value;
+    if (!el) return;
+    canScrollPrev.value = el.scrollLeft > 4;
+    canScrollNext.value =
+        el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+};
 
-const recentContents = computed(() => {
-  return contents.value.slice(0, 3)
-})
+const scrollDeals = (direction) => {
+    const el = dealsTrack.value;
+    if (!el) return;
+    const card = el.querySelector(".deal-slide-item");
+    const step = card ? card.offsetWidth + 16 : 260;
+    el.scrollBy({ left: direction * step, behavior: "smooth" });
+};
+
+// Countdown timer (flash sale)
+const now = ref(Date.now());
+let timerHandle = null;
+const saleEndsAt = ref(Date.now() + 1000 * 60 * 60 * 47);
+
+const timerUnits = computed(() => {
+    const diff = Math.max(0, saleEndsAt.value - now.value);
+    const totalSeconds = Math.floor(diff / 1000);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    return [pad(days), pad(hours), pad(minutes), pad(seconds)];
+});
+const timerLabels = ["Days", "Hrs", "Min", "Sec"];
+
+// Signature spec ticker
+const specLines = [
+    "RTX 4090 · 24GB GDDR6X · 2.52GHz boost",
+    "Ryzen 9 7950X · 16C/32T · 5.7GHz",
+    "DDR5-6000 · CL30 · 32GB kit",
+    "NVMe Gen4 · 7,300MB/s read",
+    "240Hz QHD · 0.5ms response",
+];
+const specIndex = ref(0);
+const currentSpecLine = computed(() => specLines[specIndex.value]);
+let specHandle = null;
+
+// Computed Properties (ប្រើ refs ជំនួស props)
+const activeBanners = computed(() =>
+    banners.value.filter((b) => b.status === 1 || b.status === true),
+);
+
+const heroSlides = computed(() => {
+    if (activeBanners.value.length) {
+        return activeBanners.value.map((b, i) => ({
+            id: b.id,
+            tag: i === 0 ? "New Arrival" : "Featured",
+            title: b.title || "Power Through Every Build",
+            description:
+                b.description ||
+                "Genuine components, competitive prices, and local support for gamers...",
+            image: b.image ? `/banner/${b.image}` : "/logo.jpg",
+        }));
+    }
+    return [
+        {
+            id: "default",
+            tag: "New Arrival",
+            title: "Power Through Every Build",
+            description: "Genuine components...",
+            image: "/logo.jpg",
+        },
+    ];
+});
+
+const dealProducts = computed(() => {
+    return products.value.filter(
+        (p) =>
+            p.original_price &&
+            parseFloat(p.original_price) > parseFloat(p.price || 0),
+    );
+});
+
+const recentContents = computed(() => contents.value.slice(0, 3));
+
+const productsByCategory = computed(() => {
+    return categories.value
+        .map((category) => ({
+            ...category,
+            products: products.value.filter(
+                (product) => product.category_id === category.id,
+            ),
+        }))
+        .filter((category) => category.products.length > 0);
+});
+
+// Category Icons Map
+const categoryIconMap = {
+    laptop: "mdi-laptop",
+    laptops: "mdi-laptop",
+    component: "mdi-memory",
+    components: "mdi-memory",
+    peripheral: "mdi-mouse",
+    peripherals: "mdi-mouse",
+    network: "mdi-router-wireless",
+    networking: "mdi-router-wireless",
+    storage: "mdi-harddisk",
+    gaming: "mdi-controller-classic",
+};
 
 // Methods
-const getBrandsForCategory = (categoryId) => {
-  // First, try to get brands from category-brands relationship
-  const category = categories.value.find(c => c.id === categoryId)
-  if (category && category.brands && category.brands.length > 0) {
-    return category.brands
-  }
-  
-  // Fallback: find brands through category_brands table
-  const categoryBrandIds = categoryBrands.value
-    .filter(cb => cb.category_id === categoryId)
-    .map(cb => cb.brand_id)
-  
-  return brands.value.filter(b => categoryBrandIds.includes(b.id))
-}
+const categoryIcon = (name) => {
+    if (!name) return "mdi-shape-outline";
+    return categoryIconMap[name.trim().toLowerCase()] || "mdi-shape-outline";
+};
 
-const getProductCount = (categoryId) => {
-  return products.value.filter(p => p.category_id === categoryId).length
-}
+const discountPct = (product) => {
+    const price = parseFloat(product.price || 0);
+    const original = parseFloat(product.original_price || 0);
+    if (!original) return 0;
+    return Math.round(((original - price) / original) * 100);
+};
 
 const truncate = (text, length) => {
-  if (!text) return ''
-  return text.length > length ? text.substring(0, length) + '...' : text
-}
+    if (!text) return "";
+    return text.length > length ? text.substring(0, length) + "..." : text;
+};
 
 const formatDate = (date) => {
-  if (!date) return ''
-  return new Date(date).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric'
-  })
-}
+    if (!date) return "";
+    return new Date(date).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+    });
+};
 
-const addToCart = (product) => {
-  cartCount.value++
-  snackbarText.value = `${product.name} added to cart!`
-  snackbarColor.value = 'success'
-  snackbar.value = true
-}
 
-const addToWishlist = (product) => {
-  wishlistCount.value++
-  snackbarText.value = `${product.name} added to wishlist!`
-  snackbarColor.value = 'info'
-  snackbar.value = true
-}
+const handleAddToCart = ({ product, quantity }) => {
+    for (let i = 0; i < quantity; i++) {
+        addToCart(product);
+    }
+};
 
-const quickView = (product) => {
-  snackbarText.value = `Quick view: ${product.name}`
-  snackbarColor.value = 'info'
-  snackbar.value = true
-}
+// Modal Logic
+const openProductModal = (product) => {
+    selectedProduct.value = product;
+    showProductModal.value = true;
+};
 
-const search = () => {
-  if (searchQuery.value) {
-    router.push({ path: '/products', query: { search: searchQuery.value } })
-    showSearch.value = false
-  }
-}
+const closeProductModal = () => {
+    console.log(showProductModal.value);
+    showProductModal.value = false;
+    // selectedProduct.value = null;
+};
 
 const subscribeNewsletter = () => {
-  if (newsletterEmail.value) {
-    snackbarText.value = 'Thank you for subscribing!'
-    snackbarColor.value = 'success'
-    snackbar.value = true
-    newsletterEmail.value = ''
-  }
-}
-
-// Fetch data
-const fetchData = async () => {
-  try {
-    // Get CSRF token
-   
-    
-    const [categoriesRes, productsRes, brandsRes, bannersRes, contentsRes, categoryBrandsRes] = await Promise.all([
-      publicAxios.get('/categories'),
-      publicAxios.get('/products'),
-      publicAxios.get('/brands'),
-      publicAxios.get('/banners'),
-      publicAxios.get('/contents'),
-      publicAxios.get('/category-brands'),
-    ])
-    
-    categories.value = categoriesRes.data.data || categoriesRes.data || []
-    products.value = productsRes.data.data || productsRes.data || []
-    brands.value = brandsRes.data.data || brandsRes.data || []
-    banners.value = bannersRes.data.data || bannersRes.data || []
-    contents.value = contentsRes.data.data || contentsRes.data || []
-    categoryBrands.value = categoryBrandsRes.data.data || categoryBrandsRes.data || []
-    
-    // Check auth separately - don't throw error if not authenticated
-    try {
-      const authRes = await publicAxios.get('/api/auth/me')
-      isAuthenticated.value = !!authRes.data
-    } catch (authError) {
-      // User not authenticated - that's fine for public homepage
-      isAuthenticated.value = false
+    if (newsletterEmail.value) {
+        alert("Thank you for subscribing!");
+        newsletterEmail.value = "";
     }
-  } catch (e) {
-    console.error('Failed to fetch homepage data:', e)
-  }
-}
+};
+
+// Fetch Data 
+const fetchData = async () => {
+    try {
+        const [
+            categoriesRes,
+            productsRes,
+            brandsRes,
+            bannersRes,
+            contentsRes,
+            categoryBrandsRes,
+        ] = await Promise.all([
+            publicAxios.get("/categories"),
+            publicAxios.get("/products"),
+            publicAxios.get("/brands"),
+            publicAxios.get("/banners"),
+            publicAxios.get("/contents"),
+            publicAxios.get("/category-brands"),
+        ]);
+
+        categories.value = categoriesRes.data.data || categoriesRes.data || [];
+        products.value = productsRes.data.data || productsRes.data || [];
+        brands.value = brandsRes.data.data || brandsRes.data || [];
+        banners.value = bannersRes.data.data || bannersRes.data || [];
+        contents.value = contentsRes.data.data || contentsRes.data || [];
+        categoryBrands.value =
+            categoryBrandsRes.data.data || categoryBrandsRes.data || [];
+
+        try {
+            const authRes = await publicAxios.get("/api/auth/me");
+            isAuthenticated.value = !!authRes.data;
+        } catch (authError) {
+            isAuthenticated.value = false;
+        }
+    } catch (e) {
+        console.error("Failed to fetch homepage data:", e);
+    }
+};
+
 
 onMounted(() => {
-  fetchData()
-})
+    fetchData();
+    timerHandle = setInterval(() => {
+        now.value = Date.now();
+    }, 1000);
+    specHandle = setInterval(() => {
+        specIndex.value = (specIndex.value + 1) % specLines.length;
+    }, 2600);
+    window.addEventListener("resize", updateDealsScrollState);
+});
+
+watch(dealProducts, () => {
+    nextTick(updateDealsScrollState);
+});
+
+onBeforeUnmount(() => {
+    if (timerHandle) clearInterval(timerHandle);
+    if (specHandle) clearInterval(specHandle);
+    window.removeEventListener("resize", updateDealsScrollState);
+});
 </script>
 
 <style scoped>
-/* Header Styles */
-.header-nav {
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
+
+.shop-app {
+    --ink: #0b0f17;
+    --ink-soft: #1e293b;
+    --orange: #ff5a1f;
+    --orange-dark: #e0440c;
+    --orange-tint: rgba(255, 90, 31, 0.1);
+    --teal: #00c2a8;
+    --teal-tint: rgba(0, 194, 168, 0.12);
+    --paper: #f7f8fa;
+    --surface: #ffffff;
+    --steel: #545b70;
+    --steel-mute: #8a90a3;
+    --line: #e2e5ea;
+
+    font-family: "Inter", sans-serif;
+    background: var(--paper);
+    color: var(--ink);
 }
 
-.logo-img {
-  transition: transform 0.3s ease;
+.shop-app :deep(h1),
+.shop-app :deep(h2),
+.shop-app :deep(h3),
+.shop-app :deep(h4) {
+    font-family: "Space Grotesk", sans-serif;
 }
 
-.logo-img:hover {
-  transform: scale(1.05);
+.mono {
+    font-family: "JetBrains Mono", monospace;
 }
 
-.menu-item {
-  position: relative;
-  transition: color 0.3s ease;
-}
+/* 
+   យកតែ CSS របស់ Content នៅទីនេះ 
+   (ដោយសារនៅក្នុង Layout មាន CSS ដើមរបស់ Header, Footer, Drawer, Snackbar រួចហើយ) 
+*/
 
-.menu-item::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 0;
-  height: 2px;
-  background: rgb(var(--v-theme-primary));
-  transition: all 0.3s ease;
-  transform: translateX(-50%);
-}
-
-.menu-item:hover::after {
-  width: 60%;
-}
-
-.icon-btn {
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-
-.icon-btn:hover {
-  transform: scale(1.1);
-  background: rgba(var(--v-theme-primary), 0.1);
-}
-
-.login-btn {
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.cart-badge {
-  font-size: 10px;
-}
-
-/* Brand Dropdown */
-.brand-dropdown {
-  border-radius: 12px !important;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12) !important;
-  overflow: hidden;
-}
-
-.brand-item {
-  border-radius: 8px;
-  margin: 2px 4px;
-  transition: all 0.2s ease;
-}
-
-.brand-item:hover {
-  background: rgba(var(--v-theme-primary), 0.08);
-}
-
-.view-all-item {
-  border-radius: 8px;
-  margin: 2px 4px;
-}
-
-.view-all-item:hover {
-  background: rgba(var(--v-theme-primary), 0.12);
-}
-
-/* Hero Section */
+/* Hero */
 .hero-section {
-  position: relative;
+    background: var(--ink);
+    padding: 30px 0 10px;
+    position: relative;
+    overflow: hidden;
 }
-
-.hero-overlay {
-  background: linear-gradient(to right, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 60%, rgba(0,0,0,0.1) 100%);
-  height: 100%;
-  width: 100%;
-  position: absolute;
+.hero-grid-lines {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 44px 44px;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse at 30% 40%, black 0%, transparent 70%);
 }
-
-.hero-content {
-  animation: fadeInUp 0.8s ease-out;
+.hero-carousel :deep(.v-window) {
+    height: 100%;
 }
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.hero-row {
+    padding: 0 8px;
+    position: relative;
+    z-index: 1;
 }
-
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--orange-tint);
+    color: var(--orange);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    font-family: "JetBrains Mono", monospace;
+    padding: 7px 14px;
+    border-radius: 100px;
+    border: 1px solid rgba(255, 90, 31, 0.35);
+    margin-bottom: 22px;
+}
+.hero-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--orange);
+    flex-shrink: 0;
+    animation: dotPulse 1.8s ease-in-out infinite;
+}
+@keyframes dotPulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.35;
+    }
+}
 .hero-title {
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
-  line-height: 1.2;
+    font-size: clamp(2rem, 3.6vw, 2.9rem);
+    font-weight: 700;
+    line-height: 1.12;
+    color: #ffffff;
+    letter-spacing: -0.8px;
 }
-
 .hero-desc {
-  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+    font-size: 1rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.6);
+    margin-top: 16px;
+    max-width: 440px;
 }
-
+.spec-ticker {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 26px;
+    padding: 10px 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-left: 2px solid var(--teal);
+    border-radius: 6px;
+    color: rgba(255, 255, 255, 0.75);
+}
+.spec-ticker-text {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12.5px;
+    letter-spacing: 0.2px;
+}
+.spec-cursor {
+    color: var(--teal);
+    margin-left: 3px;
+    animation: cursorBlink 1s steps(1) infinite;
+}
+@keyframes cursorBlink {
+    0%,
+    50% {
+        opacity: 1;
+    }
+    50.01%,
+    100% {
+        opacity: 0;
+    }
+}
 .hero-btn {
-  text-transform: none;
-  letter-spacing: 0;
-  font-weight: 600;
+    letter-spacing: 0;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 0 26px !important;
+}
+.hero-btn-primary {
+    background: var(--orange) !important;
+    color: #ffffff !important;
+    box-shadow: 0 10px 24px rgba(255, 90, 31, 0.3);
+}
+.hero-btn-primary:hover {
+    background: var(--orange-dark) !important;
+    transform: translateY(-2px);
+}
+.hero-btn-ghost {
+    color: #ffffff !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.3) !important;
+    background: transparent !important;
+}
+.hero-image-col {
+    display: flex;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+}
+.hero-image-frame {
+    width: 100%;
+    max-width: 440px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #232b3d;
+    position: relative;
+    box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.6);
+}
+.hero-image-corner {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-color: var(--teal);
+    z-index: 2;
+    pointer-events: none;
+}
+.hero-image-corner.tl {
+    top: 10px;
+    left: 10px;
+    border-top: 2px solid var(--teal);
+    border-left: 2px solid var(--teal);
+}
+.hero-image-corner.br {
+    bottom: 10px;
+    right: 10px;
+    border-bottom: 2px solid var(--teal);
+    border-right: 2px solid var(--teal);
+}
+.hero-image {
+    aspect-ratio: 4 / 3;
 }
 
-/* Features Bar */
-.features-bar {
-  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-  border-top: 1px solid rgba(0, 0, 0, 0.05);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+/* Brand Strip */
+.brand-strip {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 22px 0;
+}
+.brand-strip-eyebrow {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--steel-mute);
+    text-align: center;
+    margin-bottom: 14px;
+}
+.brand-strip-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+.brand-strip-name {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--steel-mute);
+    text-transform: uppercase;
 }
 
-/* Categories Section */
+/* Sections Header */
+.section-eyebrow {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--orange-dark);
+    margin-bottom: 8px;
+}
+.section-title {
+    font: 1.5em sans-serif;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.4px;
+}
+.brandborder {
+    border-bottom: 2px solid var(--orange);
+}
+.brandborder:hover {
+    color: var(--orange);
+}
+.section-sub {
+    color: var(--steel);
+    font-size: 15px;
+    margin-top: 8px;
+    max-width: 460px;
+}
+
+/* Categories */
 .categories-section {
-  background: white;
+    background: var(--surface);
+    padding: 46px 0;
+}
+.category-tile-row {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.category-tile-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 120px;
+}
+.category-tile {
+    width: 80px;
+    height: 72px;
+    clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.category-tile-item:hover .category-tile {
+    background: var(--ink);
+    color: var(--orange);
+    transform: translateY(-4px);
+}
+.category-tile-label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    transition: color 0.2s ease;
+}
+.category-tile-item:hover .category-tile-label {
+    color: var(--orange-dark);
 }
 
-.category-card {
-  position: relative;
-  overflow: hidden;
-  border-radius: 16px !important;
-  transition: all 0.4s ease;
-  animation: fadeInUp 0.6s ease-out backwards;
+/* Flash Sale */
+.flash-sale-section {
+    background: var(--ink);
+    padding: 56px 0;
+    position: relative;
+    overflow: hidden;
+}
+.flash-sale-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(
+        circle at 1px 1px,
+        rgba(255, 255, 255, 0.05) 1px,
+        transparent 0
+    );
+    background-size: 22px 22px;
+    pointer-events: none;
+}
+.flash-sale-section .v-container {
+    position: relative;
+    z-index: 1;
+}
+.flash-copy-col {
+    padding-right: 28px;
+}
+.flash-tag {
+    display: inline-flex;
+    align-items: center;
+    background: var(--orange);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 100px;
+    margin-bottom: 18px;
+}
+.flash-timer {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+.flash-timer-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    padding: 10px 14px;
+    border-radius: 8px;
+    min-width: 56px;
+}
+.flash-timer-value {
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 600;
+    font-size: 19px;
+    letter-spacing: 0.5px;
+    font-variant-numeric: tabular-nums;
+}
+.flash-timer-label {
+    font-size: 9.5px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45);
+}
+.flash-title {
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.2;
+    margin-bottom: 14px;
+}
+.flash-desc {
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 14.5px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+    max-width: 420px;
+}
+.flash-btn {
+    background: var(--orange) !important;
+    color: #ffffff !important;
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 0 26px !important;
+}
+.flash-btn:hover {
+    background: var(--orange-dark) !important;
+}
+.deal-card {
+    position: relative;
+    border-radius: 14px !important;
+    background: #ffffff !important;
+    overflow: hidden;
+    height: 100%;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+.deal-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.4) !important;
 }
 
-.category-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1) !important;
+/* Flash sale slider */
+.flash-slide-col {
+    position: relative;
+}
+.flash-slide-track {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    padding: 4px 4px 12px;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+.flash-slide-track::-webkit-scrollbar {
+    display: none;
+}
+.deal-slide-item {
+    flex: 0 0 auto;
+    width: 220px;
+    scroll-snap-align: start;
+}
+.flash-nav {
+    position: absolute;
+    top: -52px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    z-index: 2;
+}
+.flash-nav:hover:not(:disabled) {
+    background: var(--orange);
+    border-color: var(--orange);
+}
+.flash-nav:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+.flash-nav-prev {
+    right: 46px;
+}
+.flash-nav-next {
+    right: 4px;
 }
 
-.category-card:hover .category-icon-wrapper {
-  transform: scale(1.1);
-  background: rgb(var(--v-theme-primary));
+@media (max-width: 600px) {
+    .deal-slide-item {
+        width: 160px;
+    }
+    .flash-nav {
+        top: -46px;
+    }
 }
 
-.category-card:hover .category-icon-wrapper .v-icon {
-  color: white !important;
+.deal-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: var(--orange);
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 700;
+    font-family: "JetBrains Mono", monospace;
+    padding: 4px 9px;
+    border-radius: 5px;
+    z-index: 1;
 }
-
-.category-card:hover .category-arrow {
-  opacity: 1;
-  transform: translateX(0);
+.deal-image {
+    background: var(--paper);
+    padding: 12px;
 }
-
-.category-icon-wrapper {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 24px;
-  background: linear-gradient(135deg, rgba(var(--v-theme-primary), 0.1) 0%, rgba(var(--v-theme-primary), 0.05) 100%);
-  border-radius: 50%;
-  margin: 20px auto 10px;
-  width: 90px;
-  height: 90px;
-  transition: all 0.4s ease;
+.deal-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
-
-.category-arrow {
-  position: absolute;
-  right: 16px;
-  top: 50%;
-  transform: translateX(10px) translateY(-50%);
-  opacity: 0;
-  transition: all 0.3s ease;
-  color: rgb(var(--v-theme-primary));
+.deal-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-family: "JetBrains Mono", monospace;
+}
+.deal-price-current {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--orange-dark);
+}
+.deal-price-original {
+    font-size: 12px;
+    color: var(--steel-mute);
+    text-decoration: line-through;
 }
 
 /* Featured Products */
 .featured-section {
-  background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%);
+    background: var(--paper);
 }
-
-.view-all-btn {
-  text-transform: none;
-  letter-spacing: 0;
-}
-
 .product-card {
-  border-radius: 16px !important;
-  overflow: hidden;
-  transition: all 0.4s ease;
+    flex: 0 0 260px;
+    scroll-snap-align: start;
+    border-radius: 14px !important;
+    overflow: hidden;
+    background: var(--surface) !important;
+    border: 1px solid var(--line);
+    transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s ease,
+        border-color 0.28s ease;
 }
-
 .product-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12) !important;
+    transform: translateY(-6px);
+    border-color: var(--orange);
+    box-shadow: 0 20px 40px -8px rgba(11, 15, 23, 0.16) !important;
 }
-
-.product-card:hover .product-image {
-  transform: scale(1.05);
-}
-
 .product-card:hover .product-actions {
-  opacity: 1;
-  transform: translateY(0);
+    opacity: 1;
+    transform: translateY(0);
 }
-
 .product-image-wrapper {
-  position: relative;
-  overflow: hidden;
+    position: relative;
+    background: var(--paper);
 }
-
-.product-image {
-  transition: transform 0.5s ease;
-}
-
 .product-actions {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  opacity: 0;
-  transform: translateY(-10px);
-  transition: all 0.3s ease;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: all 0.25s ease;
 }
-
 .action-btn {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+    background: #ffffff !important;
+    color: var(--ink) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 2px 10px rgba(11, 15, 23, 0.15) !important;
 }
-
 .action-btn:hover {
-  background: rgb(var(--v-theme-primary)) !important;
+    background: var(--orange) !important;
+    color: #ffffff !important;
 }
-
-.action-btn:hover .v-icon {
-  color: white !important;
-}
-
 .category-tag {
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  font-size: 11px !important;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    font-size: 10.5px;
+    color: var(--teal);
+    font-weight: 700;
+    margin-bottom: 4px;
 }
-
 .product-name {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  line-height: 1.4;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.4;
+    min-height: 40px;
+}
+.price-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+    font-family: "JetBrains Mono", monospace;
+}
+.price-strip-current {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--ink);
+}
+.price-strip-original {
+    font-size: 12px;
+    color: var(--steel-mute);
+    text-decoration: line-through;
+}
+.cart-add-btn {
+    background: var(--ink) !important;
+    color: #ffffff !important;
+    border-radius: 6px !important;
+}
+.cart-add-btn:hover {
+    background: var(--orange) !important;
 }
 
-.product-desc {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.width-100 {
-  width: 100%;
-}
-
-/* Promo Section */
-.promo-section {
-  background: white;
-}
-
-.promo-card {
-  border-radius: 20px !important;
-  overflow: hidden;
-  position: relative;
-  min-height: 220px;
-  display: flex;
-  align-items: center;
-}
-
-.promo-card-1 {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-
-.promo-card-2 {
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-}
-
-.promo-card .v-card-text {
-  position: relative;
-  z-index: 1;
-}
-
-/* Blog Section */
+/* Blog */
 .blog-section {
-  background: #f8f9fa;
+    background: var(--surface);
 }
-
 .blog-card {
-  border-radius: 16px !important;
-  overflow: hidden;
-  transition: all 0.4s ease;
+    border-radius: 12px !important;
+    overflow: hidden;
+    background: var(--surface) !important;
+    border: 1px solid var(--line);
+    transition: all 0.25s ease;
 }
-
 .blog-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1) !important;
+    transform: translateY(-4px);
+    border-color: var(--ink);
+    box-shadow: 0 16px 32px rgba(11, 15, 23, 0.08) !important;
 }
-
-.blog-card:hover .blog-image {
-  transform: scale(1.05);
-}
-
-.blog-image {
-  transition: transform 0.5s ease;
-}
-
 .blog-placeholder {
-  height: 200px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--paper);
+    color: var(--steel-mute);
 }
-
+.blog-date {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.3px;
+    color: var(--orange-dark);
+    display: block;
+    margin-bottom: 8px;
+}
 .blog-title {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
-
 .blog-excerpt {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+    font-size: 13px;
+    color: var(--steel);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
-
 .read-more-btn {
-  text-transform: none;
-  letter-spacing: 0;
+    display: inline-flex;
+    align-items: center;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 12px;
 }
 
-/* Newsletter Section */
+/* Newsletter */
 .newsletter-section {
-  background: linear-gradient(135deg, rgba(var(--v-theme-primary), 0.05) 0%, rgba(var(--v-theme-primary), 0.1) 100%);
+    background: var(--ink-soft);
+    position: relative;
+    overflow: hidden;
 }
-
+.newsletter-grid-lines {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+}
+.newsletter-section .v-container {
+    position: relative;
+    z-index: 1;
+}
+.newsletter-icon {
+    color: var(--teal);
+    margin-bottom: 12px;
+}
+.newsletter-title {
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 10px;
+}
+.newsletter-sub {
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 28px;
+}
 .newsletter-input {
-  max-width: 500px;
-  margin: 0 auto;
+    max-width: 480px;
+    margin: 0 auto;
+}
+.newsletter-input :deep(.v-field) {
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+}
+.newsletter-input :deep(input) {
+    color: #ffffff;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13.5px;
+}
+.newsletter-btn {
+    background: var(--orange) !important;
+    color: #ffffff !important;
+    border-radius: 8px;
+}
+.newsletter-btn:hover {
+    background: var(--orange-dark) !important;
+}
+.newsletter-fine {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.35);
+    margin-top: 14px;
 }
 
-/* Search Card */
-.search-card {
-  border-radius: 16px !important;
-  overflow: hidden;
-}
-
-.search-input {
-  border-radius: 0;
-}
-
-/* Footer */
-.footer-section {
-  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%) !important;
-}
-
-.footer-desc {
-  max-width: 300px;
-  line-height: 1.7;
-}
-
-.footer-link {
-  color: rgb(158, 158, 158);
-  text-decoration: none;
-  transition: color 0.3s ease;
-  font-size: 14px;
-}
-
-.footer-link:hover {
-  color: white;
-}
-
-/* Responsive */
 @media (max-width: 960px) {
-  .hero-overlay {
-    background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.4) 100%);
-  }
-  
-  .hero-title {
-    font-size: 2rem !important;
-  }
-  
-  .hero-content {
-    text-align: center;
-  }
-  
-  .hero-content .v-row {
-    justify-content: center !important;
-  }
+    .hero-copy-col {
+        text-align: center;
+    }
+    .hero-desc {
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .spec-ticker {
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .hero-row .v-row,
+    .hero-row {
+        justify-content: center;
+    }
+    .flash-copy-col {
+        padding-right: 0;
+        text-align: center;
+        margin-bottom: 24px;
+    }
+    .flash-timer,
+    .flash-tag {
+        justify-content: center;
+        display: flex;
+    }
+    .category-tile-row {
+        justify-content: center;
+    }
+    .section-head {
+        text-align: center;
+        margin-left: auto;
+        margin-right: auto;
+    }
 }
 </style>
-

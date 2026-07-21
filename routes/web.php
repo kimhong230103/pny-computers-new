@@ -126,6 +126,7 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
     Route::get('/profile/change-password', function () {
         return Inertia::render('ChangePassword');
     })->name('profile.change-password');
+
 });
 
 // Error Pages
